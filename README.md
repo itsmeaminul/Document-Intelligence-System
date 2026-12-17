@@ -86,6 +86,8 @@ All routes need `X-API-Key` except `GET /health`.
 | GET | `/documents/{id}/pages/{n}/image` | Original page rendered as PNG (PDF/image only). |
 | GET | `/documents/{id}/text` | All extracted text as a plain-text download. |
 | PATCH | `/documents/{id}/extractions/{eid}` | Manual correction (audited in `corrections`), re-validates. |
+| POST | `/documents/{id}/extractions/{eid}/approve` | Reviewer confirms one flagged invoice as it is: its open issues are kept but marked resolved (who/when recorded). |
+| POST | `/documents/{id}/approve` | Approve every flagged invoice in the document and settle its document-level notes; the document becomes `completed`. |
 | POST | `/documents/{id}/reprocess` | Re-run a document. |
 | POST | `/documents/reprocess-failed` | Re-queue all failed documents. |
 | POST | `/documents/reprocess-batch` | Re-queue selected documents (`{"ids": [...]}`, max 200); running ones are skipped. |
@@ -227,9 +229,15 @@ python scripts/make_large_pdf.py --out data/large --pages 1000 && python scripts
 ## UI notes
 
 **Documents page.** A "needs your review" banner with *Review now* (opens the oldest flagged document), a status donut
-plus clickable tiles, search (file / supplier / invoice no.), sortable columns, 25-per-page paging, per-row supplier,
-invoice number and total, issue chips with the reason (hover for detail), a four-step progress indicator while a
+plus clickable tiles, search (file / supplier / invoice no.), sortable columns, 25-per-page paging, per-row supplier and
+invoice number, issue chips with the reason (hover for detail), a four-step progress indicator while a
 document is processing, multi-select with *Reprocess selected*, and drag-and-drop anywhere on the page.
+
+**Review page.** The original page sits next to the form (sticky, with page navigation), so values can be checked without
+scrolling. Each check message appears under the field or line item it is about, with a source/confidence badge per field.
+*Approve invoice* / *Approve all* let a reviewer accept a flagged invoice as it is (for example a genuine duplicate);
+editing a value withdraws the approval and re-validates. *Next to review →* jumps to the oldest flagged document.
+The processing timeline is folded away at the bottom.
 
 
 Settings page (`/settings`): pick the LLM provider (Gemini, OpenAI-compatible, Claude, Ollama, rules-only), model, base URL

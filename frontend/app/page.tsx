@@ -6,13 +6,13 @@ import Donut from "@/components/Donut";
 import FileIcon from "@/components/FileIcon";
 import Uploader from "@/components/Uploader";
 import { STAGES, api, statusClass } from "@/lib/api";
-import { extOf, kindOf, money, ruleLabel, shortError, timeAgo } from "@/lib/format";
+import { extOf, kindOf, ruleLabel, shortError, timeAgo } from "@/lib/format";
 
 const PAGE = 25;
 const STEP_LABEL: Record<string, string> = { extract_text: "Read", index_text: "Index", extract_fields: "Extract", validate: "Validate" };
 const TITLES: Record<string, string> = { "": "All", processing: "In progress", needs_review: "Needs review", completed: "Completed", failed: "Failed" };
 
-type Sort = "uploaded" | "name" | "pages" | "total";
+type Sort = "uploaded" | "name" | "pages";
 
 /** Four steps instead of a bare bar: the user sees which stage is running now. */
 function Stepper({ id, status }: { id: string; status: string }) {
@@ -218,7 +218,6 @@ export default function Home() {
                 <th className="ck"><input type="checkbox" checked={allOn} aria-label="Select all on this page"
                   onChange={() => setSel(allOn ? new Set() : new Set(items.map((d) => d.id)))} /></th>
                 <th><button className="th" onClick={() => sortBy("name")}>File{arrow("name")}</button></th>
-                <th className="num"><button className="th" onClick={() => sortBy("total")}>Total{arrow("total")}</button></th>
                 <th>Status</th><th>Issues</th>
                 <th><button className="th" onClick={() => sortBy("pages")}>Pages{arrow("pages")}</button></th>
                 <th><button className="th" onClick={() => sortBy("uploaded")}>Uploaded{arrow("uploaded")}</button></th>
@@ -239,7 +238,6 @@ export default function Home() {
                               : sub ? <span className="small muted block">{sub}</span> : null}</span>
                         </Link>
                       </td>
-                      <td className="num">{d.invoice_count > 1 ? <span className="muted">–</span> : d.amount !== null && d.amount !== undefined ? <b>{money(d.amount, d.currency)}</b> : <span className="muted">–</span>}</td>
                       <td>
                         <span className={`chip ${statusClass(d.status)}`}><i className="dot" />{d.status.replace("_", " ")}</span>
                         {active && <Stepper id={d.id} status={d.status} />}

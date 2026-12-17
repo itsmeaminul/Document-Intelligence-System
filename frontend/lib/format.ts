@@ -61,3 +61,23 @@ export function money(n: number | null | undefined, cur?: string | null) {
   const v = n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return cur ? `${cur} ${v}` : v;
 }
+
+export function statusLabel(s: string) {
+  const t = (s || "").replace(/_/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+const FIELD_LABELS: Record<string, string> = {
+  invoice_number: "Invoice number", invoice_date: "Invoice date", supplier_name: "Supplier", customer_name: "Customer",
+  subtotal: "Subtotal", tax: "Tax", total: "Total", currency: "Currency",
+};
+export function fieldLabel(k: string) { return FIELD_LABELS[k] || statusLabel(k); }
+
+/** Where a value came from, in words a reviewer understands. */
+export function sourceLabel(src?: string) {
+  if (!src) return "";
+  if (src === "rules") return "Rules";
+  if (src === "manual") return "Edited";
+  if (src === "spreadsheet") return "Sheet";
+  return "AI";
+}
