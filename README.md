@@ -196,7 +196,7 @@ budget, and the API (auth, upload, processing, rejection, corrections, reprocess
 ## Evaluation
 
 See [`docs/EVALUATION.md`](docs/EVALUATION.md): 100 % document success on 65 valid files, 99.2 % field accuracy on
-text documents (87.9 % rules-only), 1000-page PDF in ~5 min (310 s, int8 embeddings) with 1000/1000 invoices found. Synthetic data: read the
+text documents (91.5 % rules-only), 1000-page PDF in ~5 min (310 s, int8 embeddings) with 1000/1000 invoices found. Synthetic data: read the
 limitations section.
 
 ```bash

@@ -28,34 +28,35 @@ All numbers below were produced by the scripts in this repository against the ru
 | Corrupt/empty files handled cleanly (rejected or `failed` with a reason) | 3/3 |
 | Field accuracy, all documents | 99.7 % |
 | Field accuracy, text-based documents only (PDF/images), hybrid | **99.2 %** |
-| Same documents, rules only (no LLM) | 87.9 % |
-| Line-item recall (description+qty+amount) | 99.0 % |
-| Wall clock for 67 files, 2 workers | 398 s → 10.1 documents/min |
+| Same documents, rules only (no LLM) | 91.5 % |
+| Line-item recall (description+qty+amount) | 98.8 % (numbers only: 99.0 %) |
+| Wall clock for 67 files, 2 workers | 155 s → 25.9 documents/min |
 
 Per field (all documents): invoice_number 100, invoice_date 100, supplier_name 99.4, customer_name 99.4,
 currency 98.8, subtotal 100, tax 100, total 100.
 
-Where the LLM helps (text documents, rules-only → hybrid): supplier 70.0 → 98.3, currency 68.3 → 96.7,
-total 70.0 → 100.
+Where the LLM helps (text documents, rules-only → hybrid): supplier 70.0 → 98.3, total 70.0 → 100,
+customer 96.7 → 98.3, invoice date 98.3 → 100 (currency 96.7 → 96.7: the poor-scan `BOT` errors are not fixed by it).
 
 Accuracy by carrier / quality (field accuracy, line-item recall): digital PDF 100 / 100; scanned PDF 99.0 / 100;
 image 99.0 / 95.8; spreadsheet 100 / 100; clean 100 / 100; medium 99.0 / 100; **poor 97.7 / 90.9**.
 Poor-quality scans are the weakest area.
 
 > The "all documents" accuracy is inflated by the 800 easy spreadsheet fields, so the text-document figures
-> (99.2 % hybrid vs 87.9 % rules-only) are the more honest headline.
+> (99.2 % hybrid vs 91.5 % rules-only) are the more honest headline.
 
 ### Manual-review flagging (does validation catch the wrong ones?)
 
 | | Count |
 |---|---|
 | Invoices with at least one wrong field or line | 8 of 160 |
-| … of which flagged for review | 5 (62.5 %) |
-| **Silent errors** (wrong and not flagged) | **3** (1.9 % of invoices) |
-| False alarms (correct but flagged, duplicates excluded) | 0 |
+| … of which flagged for review | 6 (75.0 %) |
+| **Silent errors** (wrong and not flagged) | **2** (1.3 % of invoices) |
+| False alarms (correct but flagged, duplicates excluded) | 1 |
 
-The 3 silent errors: two OCR single-character mistakes in names (`Martin`→`Manrtin`, `Lee-Jimenez`→`Lee- Jimenez`),
-which no arithmetic rule can detect, and one poor-quality image that lost one of two lines.
+The 2 silent errors: one OCR spacing mistake in a name (`Lee-Jimenez`→`Lee- Jimenez`), which no arithmetic rule
+can detect, and one poor-quality image that lost one of two lines. (`Martin`→`Manrtin` was also an OCR error but was
+flagged through a subtotal mismatch.)
 The caught ones were arithmetic mismatches (`line_amount_mismatch`, `subtotal_mismatch`) and an invalid
 currency (`BOT` for `BDT`).
 
@@ -63,14 +64,19 @@ currency (`BOT` for `BDT`).
 
 | Carrier | n | p50 | p95 |
 |---|---|---|---|
-| all | 67 | 8.0 s | 32.6 s |
-| digital PDF | 12 | 6.2 s | 26.1 s |
-| scanned PDF | 12 | 14.1 s | 37.4 s |
-| image | 37 | 7.4 s | 24.2 s |
-| spreadsheet | 6 | 11.0 s | 19.6 s |
+| all | 67 | 2.1 s | 15.9 s |
+| digital PDF | 12 | 1.7 s | 2.2 s |
+| scanned PDF | 12 | 3.1 s | 4.9 s |
+| image | 37 | 2.6 s | 17.2 s |
+| spreadsheet | 6 | 0.5 s | 1.0 s |
 
-Most of the time is embedding (BGE-M3, see §4) and OCR; the p95 tail comes from Gemini free-tier `503`/`429`
-responses and their retries.
+This run is much faster than the first measurement (398 s, p50 8.0 s). The int8 embedding model (§4.1) is the
+likely main reason, but this was not isolated; Gemini latency also varies between runs. The p95 tail comes from
+Gemini free-tier `503`/`429`
+responses and their retries (max 17.8 s).
+
+_Re-run on the final code (int8 embeddings, pluggable LLM layer) with the same seed-777 dataset; raw output in
+`docs/evaluation_final.json`. The seed-2024 re-run is in `docs/evaluation_rerun.json`._
 
 ## 3. What the first run taught us (seed 2024, before the fixes)
 
@@ -85,6 +91,10 @@ the system degraded gracefully but `missing_line_items` was only a warning, so n
 Fixes: a job whose LLM call failed is retried later (45 s × attempt, 3 times), and `missing_line_items`,
 `unknown_currency` and `llm_unavailable` now send the invoice to review. The two datasets differ and the counts
 are small, so run 1 vs the final run is **not** a controlled before/after comparison.
+
+Re-run of the seed-2024 set on the final code: field accuracy 99.5 %, line-item recall 99.8 %, text documents
+rules-only → hybrid 93.5 % → 98.8 %, wrong / flagged / silent 7 / 5 / 2, false alarms 2, 100 % success, 93.9 s
+(42.8 documents/min).
 
 ## 4. Scale test: one PDF with 1000 pages (`docs/large_run.json`)
 
@@ -113,9 +123,9 @@ single process; options are int8 quantisation, splitting pages across workers, o
 | Metric | fp32 (above) | int8 |
 |---|---|---|
 | Total time | 1198 s | **310 s** (0.31 s/page) |
-| `extract_text` | 252 s | 69 s |
-| `index_text` | 920 s | 227 s |
-| Peak worker memory | 4.0 GB | 2.7 GB |
+| `extract_text` | 252 s | 85 s |
+| `index_text` | 920 s | 221 s |
+| Peak worker memory | 4.0 GB | 3.0 GB |
 | Invoices found / expected | 1000 / 1000 | 1000 / 1000 |
 | Field accuracy (all / digital / scanned) | 99.9 / 100 / 98.8 | 99.9 / 100 / 98.8 |
 | Docker image (api, worker) | 5.34 GB | **2.61 GB** |

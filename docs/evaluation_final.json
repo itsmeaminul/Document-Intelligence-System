@@ -3,8 +3,8 @@
   "files_total": 68,
   "valid_files": 65,
   "corrupt_files": 3,
-  "wall_clock_s": 398.1,
-  "throughput_docs_per_min": 10.1,
+  "wall_clock_s": 155.0,
+  "throughput_docs_per_min": 25.9,
   "document_success_rate_pct": 100.0,
   "document_failure_rate_pct": 0.0,
   "corrupt_handled_cleanly": "3/3",
@@ -19,8 +19,8 @@
     "tax": 100.0,
     "total": 100.0
   },
-  "line_item_recall_pct": 99.0,
-  "line_item_numbers_only_recall_pct": 99.2,
+  "line_item_recall_pct": 98.8,
+  "line_item_numbers_only_recall_pct": 99.0,
   "by_group": {
     "kind: digital PDF": {
       "field_accuracy_pct": 100.0,
@@ -29,8 +29,8 @@
     },
     "kind: image": {
       "field_accuracy_pct": 99.0,
-      "line_item_recall_pct": 95.8,
-      "line_item_numbers_only_pct": 96.7
+      "line_item_recall_pct": 95.0,
+      "line_item_numbers_only_pct": 95.8
     },
     "kind: scanned PDF": {
       "field_accuracy_pct": 99.0,
@@ -49,8 +49,8 @@
     },
     "layout: template 1": {
       "field_accuracy_pct": 99.0,
-      "line_item_recall_pct": 98.9,
-      "line_item_numbers_only_pct": 98.9
+      "line_item_recall_pct": 97.8,
+      "line_item_numbers_only_pct": 97.8
     },
     "layout: template 2": {
       "field_accuracy_pct": 100.0,
@@ -74,18 +74,18 @@
     },
     "quality: poor": {
       "field_accuracy_pct": 97.7,
-      "line_item_recall_pct": 90.9,
-      "line_item_numbers_only_pct": 92.7
+      "line_item_recall_pct": 89.1,
+      "line_item_numbers_only_pct": 90.9
     }
   },
   "accuracy_by_source_pct": {
     "rules": {
       "accuracy": 99.1,
-      "fields": 426
+      "fields": 443
     },
     "gemini": {
       "accuracy": 100.0,
-      "fields": 54
+      "fields": 37
     },
     "spreadsheet": {
       "accuracy": 100.0,
@@ -93,7 +93,7 @@
     }
   },
   "rules_only_vs_hybrid_on_text_docs": {
-    "rules_only_pct": 87.9,
+    "rules_only_pct": 91.5,
     "hybrid_pct": 99.2,
     "by_field": {
       "invoice_number": {
@@ -113,7 +113,7 @@
         "hybrid": 98.3
       },
       "currency": {
-        "rules_only": 68.3,
+        "rules_only": 96.7,
         "hybrid": 96.7
       },
       "subtotal": {
@@ -132,44 +132,44 @@
   },
   "review_flagging": {
     "wrong": 8,
-    "wrong_flagged": 5,
+    "wrong_flagged": 6,
     "right": 152,
-    "right_flagged": 0,
-    "wrong_caught_pct": 62.5,
-    "silent_errors": 3,
-    "false_alarms": 0,
+    "right_flagged": 1,
+    "wrong_caught_pct": 75.0,
+    "silent_errors": 2,
+    "false_alarms": 1,
     "invoices": 160
   },
   "processing_ms": {
-    "image": {
-      "n": 37,
-      "p50": 7353,
-      "p95": 24234,
-      "max": 31600
+    "spreadsheet": {
+      "n": 6,
+      "p50": 491,
+      "p95": 1019,
+      "max": 1019
     },
     "ALL": {
       "n": 67,
-      "p50": 8041,
-      "p95": 32632,
-      "max": 67903
+      "p50": 2088,
+      "p95": 15880,
+      "max": 17822
+    },
+    "image": {
+      "n": 37,
+      "p50": 2555,
+      "p95": 17165,
+      "max": 17822
     },
     "digital PDF": {
       "n": 12,
-      "p50": 6183,
-      "p95": 26088,
-      "max": 39607
-    },
-    "spreadsheet": {
-      "n": 6,
-      "p50": 10991,
-      "p95": 19561,
-      "max": 19561
+      "p50": 1654,
+      "p95": 2232,
+      "max": 15880
     },
     "scanned PDF": {
       "n": 12,
-      "p50": 14059,
-      "p95": 37396,
-      "max": 67903
+      "p50": 3115,
+      "p95": 4904,
+      "max": 5289
     }
   },
   "wrong_invoices": [
@@ -188,12 +188,14 @@
     {
       "file": "inv_020_tiff_poor.tiff",
       "template": 1,
-      "flagged": false,
+      "flagged": true,
       "bad_fields": [
         "supplier_name: got 'Thomas-Manrtin' want 'Thomas-Martin' [rules]"
       ],
-      "lines_matched": "6/6",
-      "issues": []
+      "lines_matched": "5/6",
+      "issues": [
+        "subtotal_mismatch"
+      ]
     },
     {
       "file": "inv_023_png_medium.png",
@@ -212,8 +214,7 @@
       "bad_fields": [],
       "lines_matched": "1/2",
       "issues": [
-        "line_amount_mismatch",
-        "duplicate_invoice"
+        "line_amount_mismatch"
       ]
     },
     {
@@ -233,7 +234,7 @@
       ],
       "lines_matched": "3/4",
       "issues": [
-        "line_amount_mismatch",
+        "subtotal_mismatch",
         "unknown_currency"
       ]
     },

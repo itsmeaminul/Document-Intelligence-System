@@ -3,11 +3,11 @@
   "files_total": 68,
   "valid_files": 65,
   "corrupt_files": 3,
-  "wall_clock_s": null,
-  "throughput_docs_per_min": null,
+  "wall_clock_s": 93.9,
+  "throughput_docs_per_min": 42.8,
   "document_success_rate_pct": 100.0,
   "document_failure_rate_pct": 0.0,
-  "corrupt_handled_cleanly": "2/3",
+  "corrupt_handled_cleanly": "3/3",
   "field_accuracy_overall_pct": 99.5,
   "field_accuracy_by_field_pct": {
     "invoice_number": 100.0,
@@ -19,61 +19,73 @@
     "tax": 99.4,
     "total": 99.4
   },
-  "line_item_recall_pct": 96.3,
+  "line_item_recall_pct": 99.8,
+  "line_item_numbers_only_recall_pct": 99.8,
   "by_group": {
     "kind: digital PDF": {
       "field_accuracy_pct": 100.0,
-      "line_item_recall_pct": 100.0
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
     },
     "kind: image": {
       "field_accuracy_pct": 98.3,
-      "line_item_recall_pct": 90.1
+      "line_item_recall_pct": 99.2,
+      "line_item_numbers_only_pct": 99.2
     },
     "kind: scanned PDF": {
       "field_accuracy_pct": 99.0,
-      "line_item_recall_pct": 78.7
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
     },
     "kind: spreadsheet": {
       "field_accuracy_pct": 100.0,
-      "line_item_recall_pct": 100.0
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
     },
     "layout: template 0": {
       "field_accuracy_pct": 100.0,
-      "line_item_recall_pct": 100.0
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
     },
     "layout: template 1": {
       "field_accuracy_pct": 99.3,
-      "line_item_recall_pct": 92.3
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
     },
     "layout: template 2": {
       "field_accuracy_pct": 99.5,
-      "line_item_recall_pct": 94.3
+      "line_item_recall_pct": 99.1,
+      "line_item_numbers_only_pct": 99.1
     },
     "layout: template 3": {
       "field_accuracy_pct": 99.1,
-      "line_item_recall_pct": 100.0
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
     },
     "quality: clean": {
       "field_accuracy_pct": 100.0,
-      "line_item_recall_pct": 87.0
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
     },
     "quality: medium": {
       "field_accuracy_pct": 97.9,
-      "line_item_recall_pct": 87.8
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
     },
     "quality: poor": {
       "field_accuracy_pct": 96.6,
-      "line_item_recall_pct": 85.7
+      "line_item_recall_pct": 97.6,
+      "line_item_numbers_only_pct": 97.6
     }
   },
   "accuracy_by_source_pct": {
     "rules": {
       "accuracy": 99.1,
-      "fields": 441
+      "fields": 453
     },
     "gemini": {
       "accuracy": 100.0,
-      "fields": 37
+      "fields": 25
     },
     "none": {
       "accuracy": 0.0,
@@ -85,7 +97,7 @@
     }
   },
   "rules_only_vs_hybrid_on_text_docs": {
-    "rules_only_pct": 91.0,
+    "rules_only_pct": 93.5,
     "hybrid_pct": 98.8,
     "by_field": {
       "invoice_number": {
@@ -105,7 +117,7 @@
         "hybrid": 98.3
       },
       "currency": {
-        "rules_only": 78.3,
+        "rules_only": 98.3,
         "hybrid": 98.3
       },
       "subtotal": {
@@ -123,52 +135,52 @@
     }
   },
   "review_flagging": {
-    "wrong": 10,
-    "wrong_flagged": 3,
-    "right": 150,
+    "wrong": 7,
+    "wrong_flagged": 5,
+    "right": 153,
     "right_flagged": 2,
-    "wrong_caught_pct": 30.0,
-    "silent_errors": 7,
+    "wrong_caught_pct": 71.4,
+    "silent_errors": 2,
     "false_alarms": 2,
     "invoices": 160
   },
   "processing_ms": {
     "image": {
       "n": 37,
-      "p50": 7230,
-      "p95": 24539,
-      "max": 42331
+      "p50": 3024,
+      "p95": 5628,
+      "max": 6894
     },
     "ALL": {
       "n": 67,
-      "p50": 5398,
-      "p95": 26067,
-      "max": 48074
-    },
-    "scanned PDF": {
-      "n": 12,
-      "p50": 6846,
-      "p95": 25651,
-      "max": 26067
-    },
-    "spreadsheet": {
-      "n": 6,
-      "p50": 4666,
-      "p95": 10600,
-      "max": 10600
+      "p50": 2683,
+      "p95": 5453,
+      "max": 6894
     },
     "digital PDF": {
       "n": 12,
-      "p50": 2696,
-      "p95": 47568,
-      "max": 48074
+      "p50": 308,
+      "p95": 1391,
+      "max": 1462
+    },
+    "spreadsheet": {
+      "n": 6,
+      "p50": 2602,
+      "p95": 5273,
+      "max": 5273
+    },
+    "scanned PDF": {
+      "n": 12,
+      "p50": 2847,
+      "p95": 4473,
+      "max": 4736
     }
   },
   "wrong_invoices": [
     {
       "file": "inv_003_png_medium.png",
       "template": 1,
-      "flagged": false,
+      "flagged": true,
       "bad_fields": [
         "currency: got 'BOT' want 'BDT' [rules]"
       ],
@@ -176,14 +188,6 @@
       "issues": [
         "unknown_currency"
       ]
-    },
-    {
-      "file": "inv_008_png_poor.png",
-      "template": 2,
-      "flagged": false,
-      "bad_fields": [],
-      "lines_matched": "0/6",
-      "issues": []
     },
     {
       "file": "inv_009_jpg_medium.jpg",
@@ -218,17 +222,6 @@
       "issues": []
     },
     {
-      "file": "inv_023_png_medium.png",
-      "template": 1,
-      "flagged": false,
-      "bad_fields": [],
-      "lines_matched": "0/6",
-      "issues": [
-        "missing_line_items",
-        "extraction_note"
-      ]
-    },
-    {
       "file": "inv_025_tiff_medium.tiff",
       "template": 3,
       "flagged": true,
@@ -238,17 +231,6 @@
       "lines_matched": "1/1",
       "issues": [
         "missing_field",
-        "extraction_note"
-      ]
-    },
-    {
-      "file": "inv_027_pdf_scan_clean.pdf",
-      "template": 1,
-      "flagged": false,
-      "bad_fields": [],
-      "lines_matched": "0/4",
-      "issues": [
-        "missing_line_items",
         "extraction_note"
       ]
     },
@@ -265,14 +247,13 @@
       ]
     },
     {
-      "file": "inv_037_pdf_scan_clean.pdf",
-      "template": 1,
-      "flagged": false,
+      "file": "inv_054_jpg_poor.jpg",
+      "template": 2,
+      "flagged": true,
       "bad_fields": [],
-      "lines_matched": "0/6",
+      "lines_matched": "2/3",
       "issues": [
-        "missing_line_items",
-        "extraction_note"
+        "subtotal_mismatch"
       ]
     }
   ],

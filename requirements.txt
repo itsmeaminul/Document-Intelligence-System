@@ -1,0 +1,8 @@
+# Everything needed to run the backend, its tests and the scripts locally (outside Docker).
+# Docker builds use backend/requirements.txt (runtime only); this file adds the dev/test tools.
+-r backend/requirements-dev.txt
+
+# Optional, only for scripts/embedding_benchmark.py and scripts/embedding_parity.py
+# (compare fp32 BGE-M3 / MiniLM with the int8 ONNX model). Large downloads, not needed to run the system.
+# torch
+# sentence-transformers
