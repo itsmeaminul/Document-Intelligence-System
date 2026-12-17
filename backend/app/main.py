@@ -130,20 +130,64 @@ async def upload(files: list[UploadFile] = File(...)):
 
 
 # ------------------------------------------------------------- read / list
+SORTS = {"uploaded": "d.uploaded_at", "name": "lower(d.filename)", "pages": "d.page_count", "total": "fx.total"}
+
+
+def _like(q: str) -> str:
+    """Escape LIKE wildcards so a typed '%' or '_' is matched literally."""
+    return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+
+@app.get("/documents/stats")
+def document_stats():
+    """All status counts in one query (the UI polls this instead of one request per status)."""
+    with session() as s:
+        by = {r["status"]: r["n"] for r in rows(s, "SELECT status, count(*) AS n FROM documents GROUP BY status")}
+        inv = s.execute(text("SELECT count(*) FROM extractions")).scalar_one()
+        open_issues = s.execute(text("SELECT count(*) FROM validation_issues WHERE NOT resolved AND severity='error'")).scalar_one()
+    for k in ("queued", "processing", "needs_review", "completed", "failed"):
+        by.setdefault(k, 0)
+    return {"by_status": by, "total": sum(by.values()), "invoices": inv, "open_errors": open_issues}
+
+
 @app.get("/documents")
-def list_documents(status: str | None = None, needs_review_only: bool = False,
-                   limit: int = Query(50, le=200), offset: int = 0):
+def list_documents(status: str | None = None, needs_review_only: bool = False, q: str | None = Query(None, max_length=200),
+                   sort: str = Query("uploaded", pattern="^(uploaded|name|pages|total)$"),
+                   order: str = Query("desc", pattern="^(asc|desc)$"),
+                   limit: int = Query(50, le=200), offset: int = Query(0, ge=0)):
     with session() as s:
         where, p = ["1=1"], {"l": limit, "o": offset}
-        if status:
+        if status == "processing":
+            where.append("d.status IN ('queued','processing')")     # same grouping as the "In progress" tile
+        elif status:
             where.append("d.status=:st"); p["st"] = status
         if needs_review_only:
             where.append("d.status='needs_review'")
+        if q and q.strip():
+            p["q"] = _like(q.strip())
+            where.append("(d.filename ILIKE :q ESCAPE '\\' OR EXISTS (SELECT 1 FROM extractions e WHERE e.document_id=d.id AND "
+                         "(e.supplier_name ILIKE :q ESCAPE '\\' OR e.invoice_number ILIKE :q ESCAPE '\\')))")
+        w = " AND ".join(where)
+        direction = "ASC" if order == "asc" else "DESC"
         items = rows(s, f"""
             SELECT d.id, d.filename, d.file_type, d.status, d.page_count, d.error, d.uploaded_at, d.completed_at,
-                   (SELECT count(*) FROM validation_issues v WHERE v.document_id=d.id AND v.severity='error' AND NOT v.resolved) AS errors
-            FROM documents d WHERE {' AND '.join(where)} ORDER BY d.uploaded_at DESC LIMIT :l OFFSET :o""", **p)
-        total = s.execute(text(f"SELECT count(*) FROM documents d WHERE {' AND '.join(where)}"), p).scalar_one()
+                   (SELECT count(*) FROM validation_issues v WHERE v.document_id=d.id AND v.severity='error' AND NOT v.resolved) AS errors,
+                   (SELECT count(*) FROM extractions e WHERE e.document_id=d.id) AS invoice_count,
+                   fx.supplier_name AS supplier, fx.invoice_number, fx.total AS amount, fx.currency
+            FROM documents d
+            LEFT JOIN LATERAL (SELECT supplier_name, invoice_number, total, currency FROM extractions e
+                               WHERE e.document_id=d.id ORDER BY invoice_index LIMIT 1) fx ON true
+            WHERE {w} ORDER BY {SORTS[sort]} {direction} NULLS LAST, d.uploaded_at DESC LIMIT :l OFFSET :o""", **p)
+        if items:       # why is each document flagged? one grouped query for the whole page
+            ids = [str(i["id"]) for i in items]
+            by_doc: dict[str, list] = {i: [] for i in ids}
+            for r in rows(s, """SELECT document_id::text AS did, rule, severity, count(*) AS n, min(message) AS message
+                                FROM validation_issues WHERE document_id::text = ANY(:ids) AND NOT resolved
+                                GROUP BY document_id, rule, severity ORDER BY (severity='error') DESC, rule""", ids=ids):
+                by_doc[r["did"]].append({"rule": r["rule"], "severity": r["severity"], "count": r["n"], "message": r["message"]})
+            for i in items:
+                i["issues"] = by_doc[str(i["id"])][:6]
+        total = s.execute(text(f"SELECT count(*) FROM documents d WHERE {w}"), {k: v for k, v in p.items() if k in ("st", "q")}).scalar_one()
     return jsonable({"total": total, "items": items})
 
 
@@ -317,6 +361,59 @@ def reprocess(doc_id: uuid.UUID):
         s.execute(text("UPDATE documents SET status='queued' WHERE id=:i"), {"i": str(doc_id)})
     process_document.delay(str(doc_id))
     return {"id": str(doc_id), "status": "queued"}
+
+
+class BatchIds(BaseModel):
+    ids: list[uuid.UUID]
+
+
+@app.post("/documents/reprocess-batch", status_code=202)
+def reprocess_batch(body: BatchIds):
+    """Re-run the selected documents; ones already queued/processing are skipped."""
+    if not body.ids or len(body.ids) > 200:
+        raise HTTPException(422, "send between 1 and 200 ids")
+    with session() as s:
+        ids = [str(r[0]) for r in s.execute(
+            text("UPDATE documents SET status='queued' WHERE id::text = ANY(:ids) AND status NOT IN ('queued','processing') RETURNING id"),
+            {"ids": [str(i) for i in body.ids]})]
+    for i in ids:
+        process_document.delay(i)
+    return {"requeued": ids, "skipped": len(body.ids) - len(ids)}
+
+
+def _delete_documents(ids: list[str]) -> tuple[list[str], int]:
+    """Delete documents (DB rows cascade) and their stored files. Queued/processing ones are skipped:
+    a worker may be reading the file right now."""
+    root = Path(settings.upload_dir).resolve()
+    with session() as s:
+        gone = rows(s, "DELETE FROM documents WHERE id::text = ANY(:ids) AND status NOT IN ('queued','processing') "
+                       "RETURNING id::text AS id, storage_path", ids=ids)
+    for g in gone:
+        try:
+            f = Path(g["storage_path"]).resolve()
+            if root in f.parents:                  # never unlink anything outside the upload folder
+                f.unlink(missing_ok=True)
+        except OSError:
+            log.warning("could not remove stored file for %s", g["id"])
+    return [g["id"] for g in gone], len(ids) - len(gone)
+
+
+@app.post("/documents/delete-batch")
+def delete_batch(body: BatchIds):
+    if not body.ids or len(body.ids) > 200:
+        raise HTTPException(422, "send between 1 and 200 ids")
+    deleted, skipped = _delete_documents([str(i) for i in body.ids])
+    return {"deleted": deleted, "skipped": skipped}
+
+
+@app.delete("/documents/{doc_id}")
+def delete_document(doc_id: uuid.UUID):
+    deleted, _ = _delete_documents([str(doc_id)])
+    if not deleted:
+        with session() as s:
+            _get_doc(s, str(doc_id))               # 404 if it does not exist
+        raise HTTPException(409, "document is being processed; try again when it has finished")
+    return {"deleted": deleted}
 
 
 @app.post("/documents/reprocess-failed", status_code=202)

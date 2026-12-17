@@ -14,6 +14,15 @@ INVOICE = {"invoice_number": "A-1", "invoice_date": "2025-01-02", "supplier_name
            "subtotal": 10, "tax": 1, "total": 11, "currency": "USD", "line_items": []}
 
 
+@pytest.fixture(autouse=True)
+def _hermetic_env(monkeypatch):
+    """A developer's real .env / exported variables must not leak into these tests."""
+    import os
+    for k in list(os.environ):
+        if k.startswith(("LLM_", "GEMINI_", "OPENAI_", "ANTHROPIC_", "OLLAMA_", "SETTINGS_SECRET")):
+            monkeypatch.delenv(k)
+
+
 def S(**kw) -> Settings:
     base = dict(_env_file=None, llm_provider="gemini", gemini_api_key="ENV-GEMINI-KEY", api_key="apikey")
     return Settings(**{**base, **kw})

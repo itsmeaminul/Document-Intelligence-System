@@ -130,3 +130,56 @@ def test_search_modes(client):
         r = client.get("/search", params={"q": "invoice", "mode": mode})
         assert r.status_code == 200 and r.json()["mode"] == mode
     assert client.get("/search", params={"q": "x", "mode": "bogus"}).status_code == 422
+
+
+def test_documents_list_summary_search_sort_stats_and_batch(client, files):
+    r = upload(client, files / "inv_001_pdf_digital.pdf")
+    wait(client, r["id"])
+
+    stats = client.get("/documents/stats").json()
+    assert set(stats["by_status"]) >= {"queued", "processing", "needs_review", "completed", "failed"}
+    assert stats["total"] == sum(stats["by_status"].values())
+
+    lst = client.get("/documents", params={"limit": 100}).json()
+    mine = next(i for i in lst["items"] if i["id"] == r["id"])
+    assert mine["invoice_number"] == "INV-2025-00001" and mine["supplier"] and mine["invoice_count"] == 1
+    assert isinstance(mine["issues"], list)
+
+    # search by supplier and by invoice number; LIKE wildcards are literal, not patterns
+    sup = mine["supplier"]
+    hit = client.get("/documents", params={"q": sup[:6]}).json()
+    assert any(i["id"] == r["id"] for i in hit["items"]) and hit["total"] == len(hit["items"])
+    assert client.get("/documents", params={"q": "INV-2025-00001"}).json()["total"] >= 1
+    assert client.get("/documents", params={"q": "%"}).json()["total"] == 0
+
+    # sorting + pagination are validated and stable
+    amounts = [i["amount"] for i in client.get("/documents", params={"sort": "total", "order": "desc", "limit": 200}).json()["items"]
+               if i["amount"] is not None]
+    assert amounts == sorted(amounts, reverse=True)
+    assert client.get("/documents", params={"sort": "bogus"}).status_code == 422
+    assert client.get("/documents", params={"offset": -1}).status_code == 422
+    assert client.get("/documents", params={"limit": 1, "offset": 1}).json()["total"] == lst["total"]
+
+    # "processing" tile groups queued + processing
+    assert client.get("/documents", params={"status": "processing"}).status_code == 200
+
+    # batch retry: validation, and an unknown id is simply skipped
+    assert client.post("/documents/reprocess-batch", json={"ids": []}).status_code == 422
+    b = client.post("/documents/reprocess-batch", json={"ids": ["00000000-0000-0000-0000-000000000000"]}).json()
+    assert b["requeued"] == [] and b["skipped"] == 1
+    b = client.post("/documents/reprocess-batch", json={"ids": [r["id"]]}).json()
+    assert b["requeued"] == [r["id"]]
+    assert wait(client, r["id"]) in ("completed", "needs_review")
+
+
+def test_delete_documents(client, files):
+    r = upload(client, files / "inv_002_pdf_scan_medium.pdf")
+    wait(client, r["id"])
+    assert client.post("/documents/delete-batch", json={"ids": []}).status_code == 422
+    assert client.delete("/documents/00000000-0000-0000-0000-000000000000").status_code == 404
+    b = client.post("/documents/delete-batch", json={"ids": [r["id"], "00000000-0000-0000-0000-000000000000"]}).json()
+    assert b["deleted"] == [r["id"]] and b["skipped"] == 1
+    assert client.get(f"/documents/{r['id']}/status").status_code == 404
+    assert client.delete(f"/documents/{r['id']}").status_code == 404
+    ids = [i["id"] for i in client.get("/documents", params={"limit": 200}).json()["items"]]
+    assert r["id"] not in ids
