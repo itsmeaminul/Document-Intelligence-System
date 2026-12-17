@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest>=8.0
+reportlab>=4.2
+faker>=25.0
+xlwt>=1.3

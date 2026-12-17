@@ -1,0 +1,169 @@
+{
+  "dataset": "data/eval",
+  "files_total": 68,
+  "valid_files": 65,
+  "corrupt_files": 3,
+  "wall_clock_s": 317.5,
+  "throughput_docs_per_min": 12.7,
+  "document_success_rate_pct": 100.0,
+  "document_failure_rate_pct": 0.0,
+  "corrupt_handled_cleanly": "3/3",
+  "field_accuracy_overall_pct": 99.5,
+  "field_accuracy_by_field_pct": {
+    "invoice_number": 100.0,
+    "invoice_date": 99.4,
+    "supplier_name": 99.4,
+    "customer_name": 99.4,
+    "currency": 99.4,
+    "subtotal": 100.0,
+    "tax": 99.4,
+    "total": 99.4
+  },
+  "line_item_recall_pct": 96.3,
+  "by_group": {
+    "kind: digital PDF": {
+      "field_accuracy_pct": 100.0,
+      "line_item_recall_pct": 100.0
+    },
+    "kind: image": {
+      "field_accuracy_pct": 98.3,
+      "line_item_recall_pct": 90.1
+    },
+    "kind: scanned PDF": {
+      "field_accuracy_pct": 99.0,
+      "line_item_recall_pct": 78.7
+    },
+    "kind: spreadsheet": {
+      "field_accuracy_pct": 100.0,
+      "line_item_recall_pct": 100.0
+    },
+    "layout: template 0": {
+      "field_accuracy_pct": 100.0,
+      "line_item_recall_pct": 100.0
+    },
+    "layout: template 1": {
+      "field_accuracy_pct": 99.3,
+      "line_item_recall_pct": 92.3
+    },
+    "layout: template 2": {
+      "field_accuracy_pct": 99.5,
+      "line_item_recall_pct": 94.3
+    },
+    "layout: template 3": {
+      "field_accuracy_pct": 99.1,
+      "line_item_recall_pct": 100.0
+    },
+    "quality: clean": {
+      "field_accuracy_pct": 100.0,
+      "line_item_recall_pct": 87.0
+    },
+    "quality: medium": {
+      "field_accuracy_pct": 97.9,
+      "line_item_recall_pct": 87.8
+    },
+    "quality: poor": {
+      "field_accuracy_pct": 96.6,
+      "line_item_recall_pct": 85.7
+    }
+  },
+  "accuracy_by_source_pct": {
+    "rules": {
+      "accuracy": 99.1,
+      "fields": 441
+    },
+    "gemini": {
+      "accuracy": 100.0,
+      "fields": 37
+    },
+    "none": {
+      "accuracy": 0.0,
+      "fields": 2
+    },
+    "spreadsheet": {
+      "accuracy": 100.0,
+      "fields": 800
+    }
+  },
+  "rules_only_vs_hybrid_on_text_docs": {
+    "rules_only_pct": 91.0,
+    "hybrid_pct": 98.8,
+    "by_field": {
+      "invoice_number": {
+        "rules_only": 100.0,
+        "hybrid": 100.0
+      },
+      "invoice_date": {
+        "rules_only": 96.7,
+        "hybrid": 98.3
+      },
+      "supplier_name": {
+        "rules_only": 78.3,
+        "hybrid": 98.3
+      },
+      "customer_name": {
+        "rules_only": 98.3,
+        "hybrid": 98.3
+      },
+      "currency": {
+        "rules_only": 78.3,
+        "hybrid": 98.3
+      },
+      "subtotal": {
+        "rules_only": 100.0,
+        "hybrid": 100.0
+      },
+      "tax": {
+        "rules_only": 98.3,
+        "hybrid": 98.3
+      },
+      "total": {
+        "rules_only": 78.3,
+        "hybrid": 98.3
+      }
+    }
+  },
+  "review_flagging": {
+    "wrong": 10,
+    "wrong_flagged": 3,
+    "right": 150,
+    "right_flagged": 2,
+    "wrong_caught_pct": 30.0,
+    "silent_errors": 7,
+    "false_alarms": 2,
+    "invoices": 160
+  },
+  "processing_ms": {
+    "image": {
+      "n": 37,
+      "p50": 7230,
+      "p95": 24539,
+      "max": 42331
+    },
+    "ALL": {
+      "n": 67,
+      "p50": 5398,
+      "p95": 26067,
+      "max": 48074
+    },
+    "spreadsheet": {
+      "n": 6,
+      "p50": 4666,
+      "p95": 10600,
+      "max": 10600
+    },
+    "digital PDF": {
+      "n": 12,
+      "p50": 2696,
+      "p95": 47568,
+      "max": 48074
+    },
+    "scanned PDF": {
+      "n": 12,
+      "p50": 6846,
+      "p95": 25651,
+      "max": 26067
+    }
+  },
+  "failed_valid_files": [],
+  "unfinished": []
+}

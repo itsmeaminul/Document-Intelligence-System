@@ -1,0 +1,404 @@
+import hashlib
+import hmac
+import io
+import logging
+import os
+import uuid
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
+import fitz  # PyMuPDF: renders PDF pages for the side-by-side viewer
+from PIL import Image
+from pydantic import BaseModel
+from sqlalchemy import text
+
+from app import embeddings
+from app.config import get_settings
+from app.db import session
+from app.extraction.normalize import normalize_currency, parse_date, parse_number
+from app.extraction.schema import CORE_FIELDS, Invoice, LineItem
+from app.pipelines import UnsupportedFileError, detect_kind
+from app.tasks import duplicate_lookup, save_extraction, _issue
+from app.validation import cross_verify, needs_review, validate
+from app.worker import process_document
+
+log = logging.getLogger(__name__)
+settings = get_settings()
+
+
+def require_key(request: Request, x_api_key: str | None = Header(default=None)):
+    if request.url.path == "/health":
+        return                                  # liveness probe stays open
+    if settings.api_key and not (x_api_key and hmac.compare_digest(x_api_key, settings.api_key)):
+        raise HTTPException(401, "invalid or missing API key")
+
+
+app = FastAPI(title="Document Intelligence API", version="1.0", dependencies=[Depends(require_key)])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:3000").split(","),
+    allow_methods=["*"], allow_headers=["*"],
+)
+
+CHUNK = 1024 * 1024
+
+
+@app.on_event("startup")
+def _warm_embeddings():
+    """Load the embedding model at boot so the first semantic search is not a 30 s cold start."""
+    if embeddings.enabled():
+        embeddings.init_threads()
+        embeddings.embed(["warm up"])
+
+
+def rows(s, sql, **p):
+    return [dict(r._mapping) for r in s.execute(text(sql), p)]
+
+
+def jsonable(o: Any):
+    if isinstance(o, dict):
+        return {k: jsonable(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [jsonable(v) for v in o]
+    if isinstance(o, Decimal):
+        return float(o)
+    if isinstance(o, (uuid.UUID, date)):
+        return str(o)
+    if hasattr(o, "isoformat"):
+        return o.isoformat()
+    return o
+
+
+@app.get("/health")
+def health():
+    with session() as s:
+        s.execute(text("SELECT 1"))
+    return {"status": "ok"}
+
+
+# ------------------------------------------------------------------ upload
+@app.post("/documents", status_code=202)
+async def upload(files: list[UploadFile] = File(...)):
+    """Accept many files. Each is validated by content (magic bytes), stored, and queued."""
+    if len(files) > 200:
+        raise HTTPException(413, "too many files in one request (max 200)")
+    limit = settings.max_upload_mb * 1024 * 1024
+    updir = Path(settings.upload_dir)
+    updir.mkdir(parents=True, exist_ok=True)
+    results = []
+    for f in files:
+        name = Path(f.filename or "unnamed").name[:255]
+        doc_id = str(uuid.uuid4())
+        dest = updir / doc_id                      # server-chosen name: no path traversal
+        h, size = hashlib.sha256(), 0
+        try:
+            with open(dest, "wb") as out:
+                while chunk := await f.read(CHUNK):
+                    size += len(chunk)
+                    if size > limit:
+                        raise HTTPException(413, f"{name}: exceeds {settings.max_upload_mb} MB")
+                    h.update(chunk)
+                    out.write(chunk)
+            dest_ext = dest.with_suffix(Path(name).suffix.lower()[:8])   # extension only helps CSV/XLSX detection
+            dest.rename(dest_ext)
+            dest = dest_ext
+            file_type, _ = detect_kind(dest)
+        except UnsupportedFileError as e:
+            dest.unlink(missing_ok=True)
+            results.append({"filename": name, "accepted": False, "error": str(e).replace(dest.name, name)})
+            continue
+        except HTTPException as e:
+            dest.unlink(missing_ok=True)
+            results.append({"filename": name, "accepted": False, "error": e.detail})
+            continue
+        with session() as s:
+            s.execute(text("INSERT INTO documents(id,filename,mime_type,file_type,sha256,size_bytes,storage_path) "
+                           "VALUES (:i,:f,:m,:t,:h,:z,:p)"),
+                      {"i": doc_id, "f": name, "m": f.content_type, "t": file_type, "h": h.hexdigest(),
+                       "z": size, "p": str(dest)})
+        process_document.delay(doc_id)
+        results.append({"filename": name, "accepted": True, "id": doc_id, "status": "queued"})
+    return {"results": results}
+
+
+# ------------------------------------------------------------- read / list
+@app.get("/documents")
+def list_documents(status: str | None = None, needs_review_only: bool = False,
+                   limit: int = Query(50, le=200), offset: int = 0):
+    with session() as s:
+        where, p = ["1=1"], {"l": limit, "o": offset}
+        if status:
+            where.append("d.status=:st"); p["st"] = status
+        if needs_review_only:
+            where.append("d.status='needs_review'")
+        items = rows(s, f"""
+            SELECT d.id, d.filename, d.file_type, d.status, d.page_count, d.error, d.uploaded_at, d.completed_at,
+                   (SELECT count(*) FROM validation_issues v WHERE v.document_id=d.id AND v.severity='error' AND NOT v.resolved) AS errors
+            FROM documents d WHERE {' AND '.join(where)} ORDER BY d.uploaded_at DESC LIMIT :l OFFSET :o""", **p)
+        total = s.execute(text(f"SELECT count(*) FROM documents d WHERE {' AND '.join(where)}"), p).scalar_one()
+    return jsonable({"total": total, "items": items})
+
+
+def _get_doc(s, doc_id):
+    d = rows(s, "SELECT * FROM documents WHERE id=:i", i=doc_id)
+    if not d:
+        raise HTTPException(404, "document not found")
+    return d[0]
+
+
+@app.get("/documents/{doc_id}/status")
+def status(doc_id: uuid.UUID):
+    with session() as s:
+        d = _get_doc(s, str(doc_id))
+        ev = rows(s, "SELECT stage,status,duration_ms,detail,created_at FROM processing_events "
+                     "WHERE document_id=:i ORDER BY id", i=str(doc_id))
+    return jsonable({"id": d["id"], "status": d["status"], "error": d["error"], "attempts": d["attempts"],
+                     "page_count": d["page_count"], "events": ev})
+
+
+@app.get("/documents/{doc_id}/result")
+def result(doc_id: uuid.UUID):
+    with session() as s:
+        d = _get_doc(s, str(doc_id))
+        ex = rows(s, "SELECT id,invoice_index,data,confidences,needs_review FROM extractions "
+                     "WHERE document_id=:i ORDER BY invoice_index", i=str(doc_id))
+        issues = rows(s, "SELECT id,extraction_id,rule,severity,field,message,resolved FROM validation_issues "
+                         "WHERE document_id=:i ORDER BY severity, id", i=str(doc_id))
+    d.pop("storage_path", None)
+    return jsonable({"document": d, "extractions": ex, "issues": issues})
+
+
+# ------------------------------------------------------- page-by-page viewer
+@app.get("/documents/{doc_id}/pages")
+def list_pages(doc_id: uuid.UUID, q: str | None = Query(None, max_length=200)):
+    """Per-page metadata (no text). With ?q=, also how many times q occurs on each page."""
+    with session() as s:
+        _get_doc(s, str(doc_id))
+        if q:
+            items = rows(s, """SELECT page, label, method, ocr_confidence, length(text) AS chars,
+                   (length(text) - length(replace(lower(text), lower(:q), ''))) / greatest(length(:q), 1) AS matches
+                   FROM document_text WHERE document_id=:i ORDER BY page""", i=str(doc_id), q=q)
+        else:
+            items = rows(s, "SELECT page, label, method, ocr_confidence, length(text) AS chars FROM document_text "
+                            "WHERE document_id=:i ORDER BY page", i=str(doc_id))
+    return jsonable({"count": len(items), "pages": items})
+
+
+@app.get("/documents/{doc_id}/pages/{page}")
+def get_page(doc_id: uuid.UUID, page: int):
+    with session() as s:
+        _get_doc(s, str(doc_id))
+        r = rows(s, "SELECT page, label, method, ocr_confidence, text FROM document_text "
+                    "WHERE document_id=:i AND page=:p", i=str(doc_id), p=page)
+    if not r:
+        raise HTTPException(404, "page not found")
+    return jsonable(r[0])
+
+
+@app.get("/documents/{doc_id}/pages/{page}/image")
+def page_image(doc_id: uuid.UUID, page: int):
+    """The original page as a PNG, so a reviewer can compare it with the extracted text."""
+    with session() as s:
+        d = _get_doc(s, str(doc_id))
+    if page < 1:
+        raise HTTPException(404, "page not found")
+    path = d["storage_path"]                       # from the database, never from the request
+    try:
+        if d["file_type"] == "pdf":
+            doc = fitz.open(path)
+            try:
+                if page > doc.page_count:
+                    raise HTTPException(404, "page not found")
+                png = doc[page - 1].get_pixmap(dpi=110).tobytes("png")
+            finally:
+                doc.close()
+        elif d["file_type"] == "image":
+            im = Image.open(path)
+            if page > getattr(im, "n_frames", 1):
+                raise HTTPException(404, "page not found")
+            im.seek(page - 1)
+            im = im.convert("RGB")
+            if im.width > 1600:
+                im = im.resize((1600, int(im.height * 1600 / im.width)))
+            buf = io.BytesIO()
+            im.save(buf, "PNG")
+            png = buf.getvalue()
+        else:
+            raise HTTPException(404, "spreadsheets have no page image")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(422, "could not render this page")
+    return Response(png, media_type="image/png", headers={"Cache-Control": "private, max-age=300"})
+
+
+@app.get("/documents/{doc_id}/text")
+def full_text(doc_id: uuid.UUID):
+    """All extracted text as one plain-text file (for download)."""
+    with session() as s:
+        _get_doc(s, str(doc_id))
+        pages = rows(s, "SELECT page, text FROM document_text WHERE document_id=:i ORDER BY page", i=str(doc_id))
+    body = "\n\n".join(f"===== page {p['page']} =====\n{p['text']}" for p in pages)
+    return Response(body, media_type="text/plain; charset=utf-8")
+
+
+# ------------------------------------------------------------- corrections
+class Correction(BaseModel):
+    changes: dict[str, Any]
+    corrected_by: str | None = None
+
+
+@app.patch("/documents/{doc_id}/extractions/{eid}")
+def correct(doc_id: uuid.UUID, eid: int, body: Correction):
+    """Apply manual corrections, audit them, re-validate, and update the document status."""
+    allowed = set(CORE_FIELDS) | {"line_items"}
+    bad = set(body.changes) - allowed
+    if bad:
+        raise HTTPException(422, f"cannot edit: {sorted(bad)}")
+    with session() as s:
+        _get_doc(s, str(doc_id))
+        row = rows(s, "SELECT data FROM extractions WHERE id=:e AND document_id=:d", e=eid, d=str(doc_id))
+        if not row:
+            raise HTTPException(404, "extraction not found")
+        inv = Invoice(**row[0]["data"])
+        for f, v in body.changes.items():
+            old = getattr(inv, f)
+            if f == "line_items":
+                new = [LineItem(**li) for li in (v or [])]
+            elif f in ("subtotal", "tax", "total"):
+                new = parse_number(v) if v not in (None, "") else None
+                if v not in (None, "") and new is None:
+                    raise HTTPException(422, f"{f}: not a valid number")
+            elif f == "invoice_date":
+                new = parse_date(v) if v else None
+                if v and new is None:
+                    raise HTTPException(422, "invoice_date: not a valid date")
+            elif f == "currency":
+                new = normalize_currency(v) if v else None
+                if v and new is None:
+                    raise HTTPException(422, "currency: must be a 3-letter ISO code")
+            else:
+                new = str(v).strip() if v not in (None, "") else None
+            setattr(inv, f, new)
+            inv.confidences[f] = 1.0
+            inv.sources[f] = "manual"
+            s.execute(text("INSERT INTO corrections(extraction_id,field,old_value,new_value,corrected_by) "
+                           "VALUES (:e,:f,:o,:n,:b)"),
+                      {"e": eid, "f": f, "o": str(jsonable(old if f != 'line_items' else [li.model_dump(mode='json') for li in old])),
+                       "n": str(v), "b": body.corrected_by})
+        issues = validate(inv, is_duplicate=duplicate_lookup(s, str(doc_id)))
+        review = needs_review(issues)
+        save_extraction(s, str(doc_id), 0, inv, review, eid=eid)
+        s.execute(text("DELETE FROM validation_issues WHERE extraction_id=:e"), {"e": eid})
+        for i in issues:
+            _issue(s, str(doc_id), eid, i)
+        still = s.execute(text("SELECT count(*) FROM extractions WHERE document_id=:d AND needs_review"),
+                          {"d": str(doc_id)}).scalar_one()
+        s.execute(text("UPDATE documents SET status=:st WHERE id=:d AND status IN ('completed','needs_review')"),
+                  {"st": "needs_review" if still else "completed", "d": str(doc_id)})
+    return jsonable({"extraction_id": eid, "needs_review": review, "issues": [i.as_dict() for i in issues]})
+
+
+# -------------------------------------------------------------- reprocess
+@app.post("/documents/{doc_id}/reprocess", status_code=202)
+def reprocess(doc_id: uuid.UUID):
+    with session() as s:
+        d = _get_doc(s, str(doc_id))
+        if d["status"] in ("queued", "processing"):
+            raise HTTPException(409, "document is already being processed")
+        s.execute(text("UPDATE documents SET status='queued' WHERE id=:i"), {"i": str(doc_id)})
+    process_document.delay(str(doc_id))
+    return {"id": str(doc_id), "status": "queued"}
+
+
+@app.post("/documents/reprocess-failed", status_code=202)
+def reprocess_failed():
+    with session() as s:
+        ids = [str(r[0]) for r in s.execute(text("UPDATE documents SET status='queued' WHERE status='failed' RETURNING id"))]
+    for i in ids:
+        process_document.delay(i)
+    return {"requeued": ids}
+
+
+# ------------------------------------------------------------------ search
+@app.get("/search")
+def search(q: str = Query(..., min_length=1, max_length=300), mode: str = Query("hybrid", pattern="^(keyword|semantic|hybrid)$"),
+           supplier: str | None = None, status: str | None = None, currency: str | None = None,
+           min_total: float | None = None, max_total: float | None = None, limit: int = Query(20, le=100)):
+    """keyword = Postgres full-text + invoice fields; semantic = vector similarity; hybrid = reciprocal-rank fusion."""
+    filt, p = ["1=1"], {"q": q, "l": limit * 3}
+    if status:
+        filt.append("d.status=:status"); p["status"] = status
+    ex_filt = []
+    if supplier:
+        ex_filt.append("e.supplier_name ILIKE :sup"); p["sup"] = f"%{supplier}%"
+    if currency:
+        ex_filt.append("e.currency=:cur"); p["cur"] = currency.upper()
+    if min_total is not None:
+        ex_filt.append("e.total>=:mn"); p["mn"] = min_total
+    if max_total is not None:
+        ex_filt.append("e.total<=:mx"); p["mx"] = max_total
+    if ex_filt:
+        filt.append("EXISTS (SELECT 1 FROM extractions e WHERE e.document_id=d.id AND " + " AND ".join(ex_filt) + ")")
+    where = " AND ".join(filt)
+
+    kw, sem = [], []
+    with session() as s:
+        if mode in ("keyword", "hybrid"):
+            kw = rows(s, f"""
+                SELECT d.id, d.filename, d.status,
+                       max(ts_rank(t.tsv, websearch_to_tsquery('simple', :q))) AS score,
+                       max(ts_headline('simple', t.text, websearch_to_tsquery('simple', :q),
+                                       'MaxFragments=1,MaxWords=25,MinWords=8')) AS snippet
+                FROM documents d JOIN document_text t ON t.document_id=d.id
+                WHERE {where} AND t.tsv @@ websearch_to_tsquery('simple', :q)
+                GROUP BY d.id ORDER BY score DESC LIMIT :l""", **p)
+            kw += [r for r in rows(s, f"""
+                SELECT d.id, d.filename, d.status, 0.5 AS score, e.invoice_number || ' / ' || coalesce(e.supplier_name,'') AS snippet
+                FROM documents d JOIN extractions e ON e.document_id=d.id
+                WHERE {where} AND (e.invoice_number ILIKE :like OR e.supplier_name ILIKE :like)
+                LIMIT :l""", like=f"%{q}%", **p) if r["id"] not in {k["id"] for k in kw}]
+        if mode in ("semantic", "hybrid"):
+            vec = embeddings.embed([q])
+            if vec:
+                sem = rows(s, f"""
+                    SELECT d.id, d.filename, d.status, 1 - min(t.embedding <=> CAST(:v AS vector)) AS score,
+                           left((array_agg(t.text ORDER BY t.embedding <=> CAST(:v AS vector)))[1], 200) AS snippet
+                    FROM documents d JOIN document_text t ON t.document_id=d.id
+                    WHERE {where} AND t.embedding IS NOT NULL
+                    GROUP BY d.id ORDER BY score DESC LIMIT :l""", v=embeddings.to_pg(vec[0]), **p)
+            elif mode == "semantic":
+                raise HTTPException(503, "semantic search unavailable (embedding model not loaded)")
+    fused: dict[str, dict] = {}
+    for lst, name in ((kw, "keyword"), (sem, "semantic")):
+        for rank, r in enumerate(lst):
+            e = fused.setdefault(str(r["id"]), {**r, "id": str(r["id"]), "rrf": 0.0, "matched_by": []})
+            e["rrf"] += 1 / (60 + rank)
+            e["matched_by"].append(name)
+    out = sorted(fused.values(), key=lambda x: x["rrf"], reverse=True)[:limit]
+    return jsonable({"query": q, "mode": mode, "count": len(out), "results": out})
+
+
+# ------------------------------------------------------- cross-verification
+class VerifyRequest(BaseModel):
+    group_a: list[uuid.UUID]
+    group_b: list[uuid.UUID]
+
+
+@app.post("/verify")
+def verify(req: VerifyRequest):
+    """Cross-verify two sets of documents (PDF vs PDF, or PDF vs Excel) by invoice number."""
+    def load(ids):
+        with session() as s:
+            return [Invoice(**r["data"]) for r in rows(
+                s, "SELECT data FROM extractions WHERE document_id = ANY(CAST(:ids AS uuid[]))",
+                ids=[str(i) for i in ids])]
+    a, b = load(req.group_a), load(req.group_b)
+    issues = cross_verify(a, b, "group A", "group B")
+    return {"compared": {"a": len(a), "b": len(b)}, "consistent": not issues,
+            "issues": [i.as_dict() for i in issues]}

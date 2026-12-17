@@ -1,0 +1,264 @@
+{
+  "dataset": "data/eval2",
+  "files_total": 68,
+  "valid_files": 65,
+  "corrupt_files": 3,
+  "wall_clock_s": 398.1,
+  "throughput_docs_per_min": 10.1,
+  "document_success_rate_pct": 100.0,
+  "document_failure_rate_pct": 0.0,
+  "corrupt_handled_cleanly": "3/3",
+  "field_accuracy_overall_pct": 99.7,
+  "field_accuracy_by_field_pct": {
+    "invoice_number": 100.0,
+    "invoice_date": 100.0,
+    "supplier_name": 99.4,
+    "customer_name": 99.4,
+    "currency": 98.8,
+    "subtotal": 100.0,
+    "tax": 100.0,
+    "total": 100.0
+  },
+  "line_item_recall_pct": 99.0,
+  "line_item_numbers_only_recall_pct": 99.2,
+  "by_group": {
+    "kind: digital PDF": {
+      "field_accuracy_pct": 100.0,
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
+    },
+    "kind: image": {
+      "field_accuracy_pct": 99.0,
+      "line_item_recall_pct": 95.8,
+      "line_item_numbers_only_pct": 96.7
+    },
+    "kind: scanned PDF": {
+      "field_accuracy_pct": 99.0,
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
+    },
+    "kind: spreadsheet": {
+      "field_accuracy_pct": 100.0,
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
+    },
+    "layout: template 0": {
+      "field_accuracy_pct": 99.8,
+      "line_item_recall_pct": 98.8,
+      "line_item_numbers_only_pct": 99.4
+    },
+    "layout: template 1": {
+      "field_accuracy_pct": 99.0,
+      "line_item_recall_pct": 98.9,
+      "line_item_numbers_only_pct": 98.9
+    },
+    "layout: template 2": {
+      "field_accuracy_pct": 100.0,
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
+    },
+    "layout: template 3": {
+      "field_accuracy_pct": 99.8,
+      "line_item_recall_pct": 98.7,
+      "line_item_numbers_only_pct": 98.7
+    },
+    "quality: clean": {
+      "field_accuracy_pct": 100.0,
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
+    },
+    "quality: medium": {
+      "field_accuracy_pct": 99.0,
+      "line_item_recall_pct": 100.0,
+      "line_item_numbers_only_pct": 100.0
+    },
+    "quality: poor": {
+      "field_accuracy_pct": 97.7,
+      "line_item_recall_pct": 90.9,
+      "line_item_numbers_only_pct": 92.7
+    }
+  },
+  "accuracy_by_source_pct": {
+    "rules": {
+      "accuracy": 99.1,
+      "fields": 426
+    },
+    "gemini": {
+      "accuracy": 100.0,
+      "fields": 54
+    },
+    "spreadsheet": {
+      "accuracy": 100.0,
+      "fields": 800
+    }
+  },
+  "rules_only_vs_hybrid_on_text_docs": {
+    "rules_only_pct": 87.9,
+    "hybrid_pct": 99.2,
+    "by_field": {
+      "invoice_number": {
+        "rules_only": 100.0,
+        "hybrid": 100.0
+      },
+      "invoice_date": {
+        "rules_only": 98.3,
+        "hybrid": 100.0
+      },
+      "supplier_name": {
+        "rules_only": 70.0,
+        "hybrid": 98.3
+      },
+      "customer_name": {
+        "rules_only": 96.7,
+        "hybrid": 98.3
+      },
+      "currency": {
+        "rules_only": 68.3,
+        "hybrid": 96.7
+      },
+      "subtotal": {
+        "rules_only": 100.0,
+        "hybrid": 100.0
+      },
+      "tax": {
+        "rules_only": 100.0,
+        "hybrid": 100.0
+      },
+      "total": {
+        "rules_only": 70.0,
+        "hybrid": 100.0
+      }
+    }
+  },
+  "review_flagging": {
+    "wrong": 8,
+    "wrong_flagged": 5,
+    "right": 152,
+    "right_flagged": 0,
+    "wrong_caught_pct": 62.5,
+    "silent_errors": 3,
+    "false_alarms": 0,
+    "invoices": 160
+  },
+  "processing_ms": {
+    "image": {
+      "n": 37,
+      "p50": 7353,
+      "p95": 24234,
+      "max": 31600
+    },
+    "ALL": {
+      "n": 67,
+      "p50": 8041,
+      "p95": 32632,
+      "max": 67903
+    },
+    "digital PDF": {
+      "n": 12,
+      "p50": 6183,
+      "p95": 26088,
+      "max": 39607
+    },
+    "spreadsheet": {
+      "n": 6,
+      "p50": 10991,
+      "p95": 19561,
+      "max": 19561
+    },
+    "scanned PDF": {
+      "n": 12,
+      "p50": 14059,
+      "p95": 37396,
+      "max": 67903
+    }
+  },
+  "wrong_invoices": [
+    {
+      "file": "inv_012_pdf_scan_poor.pdf",
+      "template": 3,
+      "flagged": true,
+      "bad_fields": [
+        "currency: got 'BOT' want 'BDT' [rules]"
+      ],
+      "lines_matched": "1/1",
+      "issues": [
+        "unknown_currency"
+      ]
+    },
+    {
+      "file": "inv_020_tiff_poor.tiff",
+      "template": 1,
+      "flagged": false,
+      "bad_fields": [
+        "supplier_name: got 'Thomas-Manrtin' want 'Thomas-Martin' [rules]"
+      ],
+      "lines_matched": "6/6",
+      "issues": []
+    },
+    {
+      "file": "inv_023_png_medium.png",
+      "template": 0,
+      "flagged": false,
+      "bad_fields": [
+        "customer_name: got 'Lee- Jimenez' want 'Lee-Jimenez' [rules]"
+      ],
+      "lines_matched": "6/6",
+      "issues": []
+    },
+    {
+      "file": "inv_024_jpg_poor.jpg",
+      "template": 0,
+      "flagged": true,
+      "bad_fields": [],
+      "lines_matched": "1/2",
+      "issues": [
+        "line_amount_mismatch",
+        "duplicate_invoice"
+      ]
+    },
+    {
+      "file": "inv_033_png_poor.png",
+      "template": 0,
+      "flagged": false,
+      "bad_fields": [],
+      "lines_matched": "1/2",
+      "issues": []
+    },
+    {
+      "file": "inv_034_jpg_poor.jpg",
+      "template": 1,
+      "flagged": true,
+      "bad_fields": [
+        "currency: got 'BOT' want 'BDT' [rules]"
+      ],
+      "lines_matched": "3/4",
+      "issues": [
+        "line_amount_mismatch",
+        "unknown_currency"
+      ]
+    },
+    {
+      "file": "inv_035_tiff_poor.tiff",
+      "template": 3,
+      "flagged": true,
+      "bad_fields": [],
+      "lines_matched": "3/4",
+      "issues": [
+        "subtotal_mismatch"
+      ]
+    },
+    {
+      "file": "inv_054_jpg_poor.jpg",
+      "template": 3,
+      "flagged": true,
+      "bad_fields": [],
+      "lines_matched": "4/5",
+      "issues": [
+        "line_amount_mismatch",
+        "subtotal_mismatch"
+      ]
+    }
+  ],
+  "failed_valid_files": [],
+  "unfinished": []
+}
