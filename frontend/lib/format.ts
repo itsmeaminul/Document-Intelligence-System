@@ -44,3 +44,20 @@ export function timeAgo(iso: string) {
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
   return new Date(iso).toLocaleDateString();
 }
+
+const RULES: Record<string, string> = {
+  missing_field: "Missing field", subtotal_mismatch: "Subtotal mismatch", total_mismatch: "Total mismatch",
+  line_amount_mismatch: "Line amount mismatch", tax_missing: "Tax missing", negative_amount: "Negative amount",
+  implausible_tax_rate: "Odd tax rate", duplicate_invoice: "Duplicate invoice", duplicate_file: "Duplicate file",
+  unknown_currency: "Unknown currency", low_confidence: "Low confidence", missing_line_items: "No line items",
+  llm_unavailable: "LLM unavailable", invalid_date: "Invalid date", future_date: "Future date", implausible_date: "Odd date",
+};
+export function ruleLabel(rule: string) {
+  return RULES[rule] || rule.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}
+
+export function money(n: number | null | undefined, cur?: string | null) {
+  if (n === null || n === undefined) return "";
+  const v = n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return cur ? `${cur} ${v}` : v;
+}

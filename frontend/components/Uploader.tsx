@@ -61,6 +61,27 @@ export default function Uploader({ onUploaded }: { onUploaded: () => void }) {
     });
   }, []);
 
+  // Dropping files anywhere on the page works, with a full-screen hint while dragging.
+  const [page, setPage] = useState(false);
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types || []).includes("Files");
+    const enter = (e: DragEvent) => { if (hasFiles(e)) { depth++; setPage(true); } };
+    const leave = (e: DragEvent) => { if (hasFiles(e) && --depth <= 0) { depth = 0; setPage(false); } };
+    const overw = (e: DragEvent) => { if (hasFiles(e)) e.preventDefault(); };
+    const drop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); depth = 0; setPage(false);
+      if (e.dataTransfer?.files.length) add(e.dataTransfer.files);
+    };
+    window.addEventListener("dragenter", enter); window.addEventListener("dragleave", leave);
+    window.addEventListener("dragover", overw); window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragenter", enter); window.removeEventListener("dragleave", leave);
+      window.removeEventListener("dragover", overw); window.removeEventListener("drop", drop);
+    };
+  }, [add]);
+
   const remove = (key: string) => setItems((cur) => cur.filter((c) => c.key !== key));
   const patch = (keys: string[], p: Partial<Staged>) =>
     setItems((cur) => cur.map((c) => (keys.includes(c.key) ? { ...c, ...p } : c)));
@@ -102,7 +123,7 @@ export default function Uploader({ onUploaded }: { onUploaded: () => void }) {
         className={`dropzone ${over ? "over" : ""}`}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
-        onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
+        onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setOver(false); setPage(false); add(e.dataTransfer.files); }}
         onClick={() => input.current?.click()}
       >
         <div className="dz-icon">⬆</div>
@@ -147,6 +168,7 @@ export default function Uploader({ onUploaded }: { onUploaded: () => void }) {
         </>
       )}
       {summary && <div className={`toast ${summary.includes("failed") ? "warn" : "ok"}`}>{summary}</div>}
+      {page && <div className="dropveil"><div><div className="dz-icon">⬆</div><b>Drop to add files</b></div></div>}
       {preview && <PreviewModal file={preview.file} url={preview.url} onClose={() => setPreview(null)} />}
     </div>
   );

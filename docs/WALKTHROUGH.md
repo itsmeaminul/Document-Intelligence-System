@@ -13,7 +13,7 @@ Record with any screen recorder. Have `docker compose up -d` running and a sampl
 4. **Extraction and review (3:00)**: open a scanned invoice: fields with source (rules / gemini) and confidence;
    show a `needs review` document, read its validation issue (e.g. `line_amount_mismatch`), correct the value,
    save, and show the issue clear and the status change.
-5. **Failure and reprocess (4:30)**: the corrupt file's short error; press **Retry failed**.
+5. **Failure and reprocess (4:30)**: the corrupt file's short error; press **Reprocess failed**.
 6. **Search (5:00)**: keyword (`Duncan`), semantic (`ink cartridge for office printer`), Bangla
    (`প্রিন্টারের কালির কার্টিজ`), then add filters (currency, min total).
 7. **Tests and evaluation (6:15)**: run `pytest`, then open `docs/EVALUATION.md` and read the headline numbers and

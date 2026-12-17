@@ -36,7 +36,7 @@ flowchart LR
 | Decision                                                                       | Why                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Python / FastAPI** instead of NestJS                                   | OCR, pandas and the LLM client are Python; one language, no bridge.                                                                                                                                     |
-| **Hybrid extraction**: rules first, LLM only for missing/doubtful fields | Fast and free for the bulk; LLM cost and rate limits stay small. Measured: rules-only 87.9 % → hybrid 99.2 % on text documents.                                                                        |
+| **Hybrid extraction**: rules first, LLM only for missing/doubtful fields | Fast and free for the bulk; LLM cost and rate limits stay small. Measured: rules-only 91.5 % → hybrid 99.2 % on text documents.                                                                        |
 | **Grounding check** on every LLM value                                   | A value must literally occur in the source text, otherwise it is discarded: "do not invent values".                                                                                                     |
 | **Everything optional / `null`**                                       | Missing or uncertain data stays `null` and goes to review.                                                                                                                                            |
 | **Validation decides review**, not model confidence alone                | Arithmetic (line × qty, Σ lines = subtotal, subtotal + tax = total), required fields, dates, currency, duplicates, low confidence, LLM outage.                                                        |
@@ -77,7 +77,8 @@ All routes need `X-API-Key` except `GET /health`.
 | Method | Path                                                                                          | Purpose                                                                                                 |
 | ------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | POST   | `/documents`                                                                                | Upload one or many files (multipart `files`). Per-file result; content-type validated by magic bytes. |
-| GET    | `/documents?status=&limit=&offset=`                                                         | List with status filter.                                                                                |
+| GET    | `/documents?status=&q=&sort=&order=&limit=&offset=` | List with status filter, search (file / supplier / invoice no.), sort (uploaded, name, pages, total), pagination. Each row carries supplier, invoice no., total, invoice count and open issues. |
+| GET    | `/documents/stats` | Counts per status, invoices extracted and open errors in one query. |
 | GET    | `/documents/{id}/status`                                                                    | Status + stage events (progress, durations, errors).                                                    |
 | GET    | `/documents/{id}/result`                                                                    | Extracted invoices, confidences/sources, validation issues.                                             |
 | GET    | `/documents/{id}/pages?q=`                                                                  | Per-page metadata (method, OCR confidence, chars) and in-document search match counts.                  |
@@ -87,6 +88,7 @@ All routes need `X-API-Key` except `GET /health`.
 | PATCH  | `/documents/{id}/extractions/{eid}`                                                         | Manual correction (audited in `corrections`), re-validates.                                           |
 | POST   | `/documents/{id}/reprocess`                                                                 | Re-run a document.                                                                                      |
 | POST   | `/documents/reprocess-failed`                                                               | Re-queue all failed documents.                                                                          |
+| POST   | `/documents/reprocess-batch` | Re-queue selected documents (`{"ids": [...]}`, max 200); ones already running are skipped. |
 | GET / PUT / DELETE | `/settings/llm`                                                                      | Read, override or reset the LLM provider / model / base URL / API key (key is write-only).                |
 | POST   | `/settings/llm/test`                                                                          | One tiny extraction with the active LLM settings; reports ok/latency/error.                              |
 | GET    | `/search?q=&mode=keyword\|semantic\|hybrid&supplier=&currency=&min_total=&max_total=&status=` | Search.                                                                                                 |
@@ -221,6 +223,12 @@ python scripts/make_large_pdf.py --out data/large --pages 1000 && python scripts
   termination (put a reverse proxy in front for production).
 
 ## UI notes
+
+**Documents page.** A "needs your review" banner with *Review now* (opens the oldest flagged document), a status donut
+plus clickable tiles, search (file / supplier / invoice no.), sortable columns, 25-per-page paging, per-row supplier,
+invoice number and total, issue chips with the reason (hover for detail), a four-step progress indicator while a
+document is processing, multi-select with *Reprocess selected*, and drag-and-drop anywhere on the page.
+
 
 Settings page (`/settings`): pick the LLM provider (Gemini, OpenAI-compatible, Claude, Ollama, rules-only), model, base URL
 and API key. A saved override wins over `.env`; "Reset to default" returns to `.env`. It applies to the next document
