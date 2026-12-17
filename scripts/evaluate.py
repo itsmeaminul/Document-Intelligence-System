@@ -161,6 +161,9 @@ def main():
 
     # ---- collect
     results = {n: c.get(f"/documents/{ids[n]}/result").json() for n in status}
+    for n, r in results.items():          # page text comes from the /pages endpoints
+        metas = c.get(f"/documents/{ids[n]}/pages").json().get("pages", [])
+        r["pages"] = [c.get(f"/documents/{ids[n]}/pages/{m['page']}").json() for m in metas]
 
     # ---- document level
     valid = [n for n in names if labels[n] is not None]

@@ -1,15 +1,15 @@
 {
   "pages": 1000,
   "status": "needs_review",
-  "total_seconds": 310.5,
+  "total_seconds": 310.4,
   "seconds_per_page": 0.31,
   "stage_ms": {
-    "extract_text": 69465,
-    "index_text": 227396,
-    "extract_fields": 1970,
-    "validate": 3226
+    "extract_text": 84780,
+    "index_text": 220528,
+    "extract_fields": 1431,
+    "validate": 1427
   },
-  "peak_worker_memory_mb": 2689,
+  "peak_worker_memory_mb": 3011,
   "invoices_extracted": 1000,
   "invoices_expected": 1000,
   "invoice_found_pct": {
@@ -21,5 +21,5 @@
     "digital": 100.0,
     "scanned": 98.8
   },
-  "extractions_flagged_for_review": 1000
+  "extractions_flagged_for_review": 11
 }
