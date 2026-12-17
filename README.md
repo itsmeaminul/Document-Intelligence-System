@@ -218,6 +218,8 @@ python scripts/make_large_pdf.py --out data/large --pages 1000 && python scripts
 
 ## UI notes
 
+Cross-verification page (`/compare`): pick documents for side A and side B (PDF vs PDF, PDF vs Excel/CSV), get a
+per-invoice table of matches, mismatches and invoices missing on one side, with CSV export.
 Page-by-page text viewer (prev/next/jump, in-document search, original page image, keyboard arrows) and a
 light / system / dark theme toggle in the navigation bar.
 
