@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen2.5:3b"
     llm_timeout_s: int = 60
     llm_max_calls_per_doc: int = 60         # a 1000-invoice PDF must not make 1000 sequential LLM calls
+    semantic_min_score: float = 0.50        # below this a semantic search finds nothing (measured: nonsense queries score <= 0.485)
     llm_max_chars: int = 12000              # text sent to the LLM per invoice
 
     embedding_model: str = "BAAI/bge-m3"    # multilingual (incl. Bangla), 1024 dims

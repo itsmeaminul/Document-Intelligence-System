@@ -220,3 +220,46 @@ def test_approve_flow(client, files):
     assert a["status"] == "completed" and a["remaining"] == 0
     # a document that is still processing cannot be approved
     assert client.post(f"/documents/00000000-0000-0000-0000-000000000000/approve").status_code == 404
+
+
+def test_search_finds_typos_prefixes_ids_and_rejects_nonsense(client, files):
+    import re
+    r = upload(client, files / "inv_001_pdf_digital.pdf")
+    wait(client, r["id"])
+    try:
+        data = client.get(f"/documents/{r['id']}/result").json()["extractions"][0]["data"]
+        supplier, number = data["supplier_name"], data["invoice_number"]
+        word = max(re.findall(r"[A-Za-z]{5,}", supplier), key=len)          # a distinctive word of the supplier
+        typo = word[:2] + ("x" if word[2] != "x" else "z") + word[3:]         # one wrong letter
+        desc = max(re.findall(r"[A-Za-z]{7,}", " ".join(li["description"] for li in data["line_items"])), key=len)
+
+        def ids(q, mode="hybrid", **kw):
+            res = client.get("/search", params={"q": q, "mode": mode, "limit": 100, **kw})
+            assert res.status_code == 200, res.text
+            return [x["id"] for x in res.json()["results"]], res.json()["results"]
+
+        got, rows_ = ids(word, "keyword")                          # exact word
+        assert r["id"] in got
+        hit = next(x for x in rows_ if x["id"] == r["id"])
+        assert hit["supplier"] == supplier and hit["invoice_number"] == number and hit["amount"] is not None and hit["currency"]
+
+        assert r["id"] in ids(typo, "keyword")[0], (word, typo)    # typo in a supplier name
+        assert r["id"] in ids(re.sub(r"[^a-z0-9]", "", supplier.lower()), "keyword")[0]   # spacing / punctuation
+        assert r["id"] in ids(desc[:5], "keyword")[0], desc        # start of a word in the text
+        assert r["id"] in ids(number[:-1], "keyword")[0]           # part of an invoice number
+
+        # nonsense finds nothing, in every mode, and hostile input is harmless
+        for junk in ("xyzzyqwerty", "zzzzzzzz", "DROP TABLE documents;--", "'; select 1 --"):
+            for mode in ("keyword", "semantic", "hybrid"):
+                assert ids(junk, mode)[0] == [], (junk, mode)
+
+        # an identifier is looked up exactly: no similar-meaning noise after the hit
+        _, id_rows = ids(number, "hybrid")
+        assert id_rows and all("semantic" not in x["matched_by"] for x in id_rows)
+
+        # filters
+        assert r["id"] in ids(word, "keyword", supplier=word)[0]
+        assert ids(word, "keyword", supplier="NoSuchSupplier")[0] == []
+        assert ids(word, "keyword", currency="XXX")[0] == []
+    finally:
+        client.delete(f"/documents/{r['id']}")

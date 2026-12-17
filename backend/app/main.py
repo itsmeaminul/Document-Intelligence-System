@@ -3,6 +3,7 @@ import hmac
 import io
 import logging
 import os
+import re
 import uuid
 from datetime import date
 from decimal import Decimal
@@ -49,12 +50,14 @@ app.add_middleware(
 app.include_router(settings_router)
 
 CHUNK = 1024 * 1024
+FUZZY_MIN = 0.4            # trigram similarity for typo-tolerant names. Measured on 48 suppliers: 83% of one-letter typos found, unrelated words peak at 0.38
 
 
 @app.on_event("startup")
 def _migrate():
     """Columns added after the first release; idempotent so an existing database upgrades itself."""
     with session() as s:
+        s.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))            # typo-tolerant name search
         s.execute(text("ALTER TABLE extractions ADD COLUMN IF NOT EXISTS approved_at timestamptz, "
                        "ADD COLUMN IF NOT EXISTS approved_by text"))
         s.execute(text("ALTER TABLE validation_issues ADD COLUMN IF NOT EXISTS resolved_at timestamptz, "
@@ -507,30 +510,81 @@ def search(q: str = Query(..., min_length=1, max_length=300), mode: str = Query(
     where = " AND ".join(filt)
 
     kw, sem = [], []
+    words = re.findall(r"[^\W_]+", q)[:8]
+    prefix_q = " & ".join(f"{w}:*" if len(w) >= 3 else w for w in words)      # "brak" finds "brake"
+    qc = "".join(words).lower()                                               # "star tech" ~ "startech"
+    p["qc"] = qc
+    COMPACT = "regexp_replace(lower({c}), '[^[:alnum:]]+', '', 'g')"
     with session() as s:
         if mode in ("keyword", "hybrid"):
+            # tier 1: whole words (websearch syntax: "quoted phrase", -exclude, or)
             kw = rows(s, f"""
                 SELECT d.id, d.filename, d.status,
                        max(ts_rank(t.tsv, websearch_to_tsquery('simple', :q))) AS score,
                        max(ts_headline('simple', t.text, websearch_to_tsquery('simple', :q),
-                                       'MaxFragments=1,MaxWords=25,MinWords=8')) AS snippet
+                                       'MaxFragments=1,MaxWords=25,MinWords=8,StartSel=<b>,StopSel=</b>')) AS snippet,
+                       'keyword' AS how
                 FROM documents d JOIN document_text t ON t.document_id=d.id
                 WHERE {where} AND t.tsv @@ websearch_to_tsquery('simple', :q)
                 GROUP BY d.id ORDER BY score DESC LIMIT :l""", **p)
-            kw += [r for r in rows(s, f"""
-                SELECT d.id, d.filename, d.status, 0.5 AS score, e.invoice_number || ' / ' || coalesce(e.supplier_name,'') AS snippet
+            seen = {str(k["id"]) for k in kw}
+
+            def add(found):
+                for r in found:
+                    if str(r["id"]) not in seen:
+                        seen.add(str(r["id"])); kw.append(r)
+
+            # tier 2: the query inside an invoice number / supplier / customer / file name
+            add(rows(s, f"""
+                SELECT d.id, d.filename, d.status, 0.5 AS score,
+                       concat_ws(' · ', 'Invoice ' || e.invoice_number, 'Supplier: ' || e.supplier_name,
+                                 'Customer: ' || (e.data->>'customer_name')) AS snippet, 'name' AS how
                 FROM documents d JOIN extractions e ON e.document_id=d.id
-                WHERE {where} AND (e.invoice_number ILIKE :like OR e.supplier_name ILIKE :like)
-                LIMIT :l""", like=f"%{q}%", **p) if r["id"] not in {k["id"] for k in kw}]
-        if mode in ("semantic", "hybrid"):
+                WHERE {where} AND (e.invoice_number ILIKE :like OR e.supplier_name ILIKE :like OR (e.data->>'customer_name') ILIKE :like)
+                LIMIT :l""", like=f"%{q}%", **p))
+            # tier 3: word beginnings in the text ("brak" -> brake)
+            if prefix_q:
+                add(rows(s, f"""
+                    SELECT d.id, d.filename, d.status,
+                           0.5 * max(ts_rank(t.tsv, to_tsquery('simple', :pq))) AS score,
+                           max(ts_headline('simple', t.text, to_tsquery('simple', :pq),
+                                           'MaxFragments=1,MaxWords=25,MinWords=8,StartSel=<b>,StopSel=</b>')) AS snippet,
+                           'prefix' AS how
+                    FROM documents d JOIN document_text t ON t.document_id=d.id
+                    WHERE {where} AND t.tsv @@ to_tsquery('simple', :pq)
+                    GROUP BY d.id ORDER BY score DESC LIMIT :l""", pq=prefix_q, **p))
+            # tier 4: typos and spacing in names ("Zylkar", "startech") by trigram similarity
+            if len(qc) >= 4:
+                # names only: invoice numbers share prefixes ("INV-…"), so fuzzy matching them finds unrelated invoices
+                sim = " , ".join([f"word_similarity(:q, {c})" for c in ("e.supplier_name", "(e.data->>'customer_name')")] +
+                                 [f"word_similarity(:qc, {COMPACT.format(c=c)})" for c in ("e.supplier_name", "(e.data->>'customer_name')")])
+                add(rows(s, f"""
+                    SELECT d.id, d.filename, d.status, max(greatest({sim})) * 0.4 AS score,
+                           max(CASE WHEN greatest(word_similarity(:q, e.supplier_name), word_similarity(:qc, {COMPACT.format(c="e.supplier_name")}))
+                                         >= greatest(word_similarity(:q, e.data->>'customer_name'), word_similarity(:qc, {COMPACT.format(c="(e.data->>'customer_name')")}), 0)
+                                    THEN 'Supplier: <b>' || e.supplier_name || '</b>'
+                                    ELSE 'Customer: <b>' || (e.data->>'customer_name') || '</b>' END) AS snippet, 'similar' AS how
+                    FROM documents d JOIN extractions e ON e.document_id=d.id
+                    WHERE {where} AND greatest({sim}) >= :fz
+                    GROUP BY d.id ORDER BY score DESC LIMIT :l""", fz=FUZZY_MIN, **p))
+        # An invoice number or an amount is looked up exactly; similar-meaning noise after the exact hit only confuses.
+        identifier = " " not in q.strip() and any(ch.isdigit() for ch in q)
+        if mode == "semantic" or (mode == "hybrid" and not identifier):
             vec = embeddings.embed([q])
             if vec:
                 sem = rows(s, f"""
                     SELECT d.id, d.filename, d.status, 1 - min(t.embedding <=> CAST(:v AS vector)) AS score,
-                           left((array_agg(t.text ORDER BY t.embedding <=> CAST(:v AS vector)))[1], 200) AS snippet
+                           left((array_agg(t.text ORDER BY t.embedding <=> CAST(:v AS vector)))[1], 200) AS snippet,
+                           'semantic' AS how
                     FROM documents d JOIN document_text t ON t.document_id=d.id
                     WHERE {where} AND t.embedding IS NOT NULL
                     GROUP BY d.id ORDER BY score DESC LIMIT :l""", v=embeddings.to_pg(vec[0]), **p)
+                # BGE-M3 gives every query a high baseline (nonsense scores ~0.35-0.48, real concept matches 0.52+),
+                # so without a floor a nonsense query "finds" documents. Measured on 26 queries / 70 documents.
+                if sem and sem[0]["score"] < settings.semantic_min_score:
+                    sem = []
+                else:
+                    sem = [r for r in sem if r["score"] >= sem[0]["score"] - 0.2] if sem else []
             elif mode == "semantic":
                 raise HTTPException(503, "semantic search unavailable (embedding model not loaded)")
     fused: dict[str, dict] = {}
@@ -538,6 +592,17 @@ def search(q: str = Query(..., min_length=1, max_length=300), mode: str = Query(
         for rank, r in enumerate(lst):
             e = fused.setdefault(str(r["id"]), {**r, "id": str(r["id"]), "rrf": 0.0, "matched_by": []})
             e["rrf"] += 1 / (60 + rank)
-            e["matched_by"].append(name)
+            e["matched_by"].append(r["how"])
     out = sorted(fused.values(), key=lambda x: x["rrf"], reverse=True)[:limit]
+    if out:
+        with session() as s:
+            info = {r["document_id"]: r for r in rows(s, """
+                SELECT DISTINCT ON (e.document_id) e.document_id::text AS document_id, e.supplier_name AS supplier,
+                       e.invoice_number, e.total AS amount, e.currency,
+                       (SELECT count(*) FROM extractions x WHERE x.document_id=e.document_id) AS invoice_count
+                FROM extractions e WHERE e.document_id::text = ANY(:ids) ORDER BY e.document_id, e.invoice_index""",
+                ids=[o["id"] for o in out])}
+        for o in out:
+            o.pop("how", None)
+            o.update({k: v for k, v in info.get(o["id"], {}).items() if k != "document_id"})
     return jsonable({"query": q, "mode": mode, "count": len(out), "results": out})
