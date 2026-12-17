@@ -249,3 +249,7 @@ button.danger { background:linear-gradient(135deg,#d6303a,#b3202a); box-shadow:0
 @media (max-width:900px) { .donutcard { min-width:0; justify-content:center; } }
 .tile.t-all,.tile.t-info,.tile.t-warn,.tile.t-ok,.tile.t-bad { border-top:1px solid color-mix(in srgb,var(--c) 22%,var(--line)); border-top-width:1px; }
 .tile.on.t-all,.tile.on.t-info,.tile.on.t-warn,.tile.on.t-ok,.tile.on.t-bad { border-color:var(--c); }
+
+/* brighter amber for charts/tiles (the text colour --warn is a dark brown in light mode, too heavy for a big ring) */
+:root { --amber:#f5a524; }
+.tile.t-warn { --c:var(--amber); }

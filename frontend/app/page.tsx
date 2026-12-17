@@ -136,7 +136,7 @@ export default function Home() {
 
   const segs = [
     { label: "Completed", value: by.completed || 0, color: "var(--ok)" },
-    { label: "Needs review", value: by.needs_review || 0, color: "var(--warn)" },
+    { label: "Needs review", value: by.needs_review || 0, color: "var(--amber)" },
     { label: "Failed", value: by.failed || 0, color: "var(--bad)" },
     { label: "In progress", value: inFlight, color: "var(--info)" },
   ];
