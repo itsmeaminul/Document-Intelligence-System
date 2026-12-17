@@ -37,6 +37,48 @@ def test_parse_number(raw, exp):
     assert parse_number(raw) == (Decimal(exp) if exp is not None else None)
 
 
+@pytest.mark.parametrize("raw", [float("inf"), float("-inf"), float("nan"), 1e999, Decimal("Infinity"), Decimal("NaN")])
+def test_parse_number_rejects_non_finite(raw):
+    # an LLM once returned a huge number -> Decimal('Infinity') -> the LineItem model raised and the job crashed
+    assert parse_number(raw) is None
+
+
+def test_non_finite_llm_line_item_does_not_crash():
+    class Huge(LLMProvider):
+        name = "fake"
+
+        def __init__(self):
+            pass
+
+        def extract(self, text):
+            return {"line_items": [{"description": "Widget", "quantity": 2, "unit_price": 1e999, "amount": 28.05}]}
+
+    text = TEXT.split("Description")[0] + "Total   28.05\n"          # no line items, so the LLM is asked
+    content = ExtractedContent(file_type="pdf", pages=[PageContent(page=1, text=text, method="text_layer")])
+    [inv] = extract_invoices(content, provider=Huge())
+    assert inv.line_items and inv.line_items[0].unit_price is None
+
+
+@pytest.mark.parametrize("line,field,exp", [
+    ("Tax   -5.00", "tax", "-5.00"),          # minus sign must survive (credit notes, discounts)
+    ("Tax: -5.00", "tax", "-5.00"),
+    ("Total   -120.00", "total", "-120.00"),
+    ("Subtotal -25.50", "subtotal", "-25.50"),
+    ("Tax - 5.00", "tax", "5.00"),            # a spaced dash is a separator, not a sign
+    ("Total: 28.05", "total", "28.05"),
+    ("Sub-total   25.50", "subtotal", "25.50"),
+])
+def test_amount_sign_and_separators(line, field, exp):
+    inv = extract_from_text(f"INVOICE\nInvoice No: INV-1\n{line}\n")
+    assert getattr(inv, field) == Decimal(exp)
+
+
+def test_negative_tax_flagged_as_negative_amount():
+    inv = extract_from_text(TEXT.replace("Tax   2.55", "Tax   -2.55").replace("Total   28.05", "Total   22.95"))
+    assert inv.tax == Decimal("-2.55")
+    assert "negative_amount" in {i.rule for i in validate(inv)}
+
+
 @pytest.mark.parametrize("raw,exp", [("2025-03-04", "2025-03-04"), ("04/03/2025", "2025-03-04"),
                                      ("4 Mar 2025", "2025-03-04"), ("March 4, 2025", "2025-03-04"),
                                      ("2025-03-04T10:00:00", "2025-03-04"), ("not a date", None)])

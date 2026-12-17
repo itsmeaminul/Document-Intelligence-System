@@ -10,6 +10,9 @@ from app.pipelines import PageContent
 from .normalize import ISO_CURRENCIES, normalize_currency, parse_date, parse_number
 from .schema import Invoice, LineItem
 
+# label/value separator: ":" or a dash used as punctuation. A dash directly before a digit is a minus sign
+# ("Tax   -5.00" must stay -5.00), so it is left for NUM.
+SEP = r"(?::|-(?!\d))?"
 NUM = r"[-(]?\s*[A-Z$€£৳]{0,3}\s*\d[\d,]*(?:\.\d+)?\)?"
 
 LABELS = {
@@ -18,9 +21,9 @@ LABELS = {
     "supplier_name": r"(?:from|supplier|vendor|seller|sold\s*by|issued\s*by)\s*[:\-]\s*(.+)",
     "customer_name": r"(?:bill(?:ed)?\s*to|customer|buyer|sold\s*to|client)\s*[:\-]\s*(.+)",
     "currency": r"currency\s*[:\-]?\s*([A-Za-z]{3}|[$€£৳])\b",
-    "subtotal": r"sub\s*-?\s*total\s*[:\-]?\s*(" + NUM + ")",
-    "tax": r"(?:total\s*)?(?:tax|vat|gst)(?:\s*\(?[\d.]+\s*%\)?)?\s*[:\-]?\s*(" + NUM + ")",
-    "total": r"(?:grand\s*total|total\s*due|amount\s*due|balance\s*due|total(?:\s*amount)?)\s*[:\-]?\s*(" + NUM + ")",
+    "subtotal": r"sub\s*-?\s*total\s*" + SEP + r"\s*(" + NUM + ")",
+    "tax": r"(?:total\s*)?(?:tax|vat|gst)(?:\s*\(?[\d.]+\s*%\)?)?\s*" + SEP + r"\s*(" + NUM + ")",
+    "total": r"(?:grand\s*total|total\s*due|amount\s*due|balance\s*due|total(?:\s*amount)?)\s*" + SEP + r"\s*(" + NUM + ")",
 }
 
 _CUR = r"(?:[A-Z]{3}\s?|[$€£৳]\s?)?"        # optional currency code/symbol before an amount: "EUR 535.63", "$12.00"
@@ -127,7 +130,7 @@ def _currency_from_symbols(text: str):
 
 
 def _last_total(lines):
-    rx = re.compile(r"^\s*(?:grand\s*total|total(?:\s*amount)?)\b\s*[:\-]?\s*(" + NUM + ")", re.I)
+    rx = re.compile(r"^\s*(?:grand\s*total|total(?:\s*amount)?)\b\s*" + SEP + r"\s*(" + NUM + ")", re.I)
     for ln in reversed(lines):
         m = rx.match(ln)
         if m:

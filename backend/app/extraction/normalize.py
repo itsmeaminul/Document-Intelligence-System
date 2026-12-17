@@ -18,9 +18,10 @@ def parse_number(raw) -> Decimal | None:
         return None
     if isinstance(raw, (int, float, Decimal)):
         try:
-            return Decimal(str(raw))
+            d = Decimal(str(raw))
         except InvalidOperation:
             return None
+        return d if d.is_finite() else None      # an LLM can send 1e999 -> inf; Decimal('Infinity') crashed the job
     s = re.sub(r"[^\d.,\-()]", "", str(raw))
     if not s or not re.search(r"\d", s):
         return None
@@ -36,6 +37,8 @@ def parse_number(raw) -> Decimal | None:
     try:
         d = Decimal(s)
     except InvalidOperation:
+        return None
+    if not d.is_finite():
         return None
     return -d if neg else d
 
