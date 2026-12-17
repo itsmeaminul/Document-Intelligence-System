@@ -46,6 +46,8 @@ CREATE TABLE extractions (
     total          NUMERIC(18,2),
     currency       TEXT,
     needs_review  BOOLEAN NOT NULL DEFAULT FALSE,
+    approved_at   TIMESTAMPTZ,               -- set when a reviewer confirms the invoice
+    approved_by   TEXT,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX extractions_doc_idx ON extractions (document_id);
@@ -69,6 +71,8 @@ CREATE TABLE validation_issues (
     field       TEXT,
     message     TEXT NOT NULL,
     resolved    BOOLEAN NOT NULL DEFAULT FALSE,
+    resolved_at TIMESTAMPTZ,
+    resolved_by TEXT,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX validation_issues_doc_idx ON validation_issues (document_id);

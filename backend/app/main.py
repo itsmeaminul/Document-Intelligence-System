@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 import fitz  # PyMuPDF: renders PDF pages for the side-by-side viewer
 from PIL import Image
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from app import embeddings
@@ -49,6 +49,16 @@ app.add_middleware(
 app.include_router(settings_router)
 
 CHUNK = 1024 * 1024
+
+
+@app.on_event("startup")
+def _migrate():
+    """Columns added after the first release; idempotent so an existing database upgrades itself."""
+    with session() as s:
+        s.execute(text("ALTER TABLE extractions ADD COLUMN IF NOT EXISTS approved_at timestamptz, "
+                       "ADD COLUMN IF NOT EXISTS approved_by text"))
+        s.execute(text("ALTER TABLE validation_issues ADD COLUMN IF NOT EXISTS resolved_at timestamptz, "
+                       "ADD COLUMN IF NOT EXISTS resolved_by text"))
 
 
 @app.on_event("startup")
@@ -212,9 +222,9 @@ def status(doc_id: uuid.UUID):
 def result(doc_id: uuid.UUID):
     with session() as s:
         d = _get_doc(s, str(doc_id))
-        ex = rows(s, "SELECT id,invoice_index,data,confidences,needs_review FROM extractions "
+        ex = rows(s, "SELECT id,invoice_index,data,confidences,needs_review,approved_at,approved_by FROM extractions "
                      "WHERE document_id=:i ORDER BY invoice_index", i=str(doc_id))
-        issues = rows(s, "SELECT id,extraction_id,rule,severity,field,message,resolved FROM validation_issues "
+        issues = rows(s, "SELECT id,extraction_id,rule,severity,field,message,resolved,resolved_by FROM validation_issues "
                          "WHERE document_id=:i ORDER BY severity, id", i=str(doc_id))
     d.pop("storage_path", None)
     return jsonable({"document": d, "extractions": ex, "issues": issues})
@@ -342,6 +352,7 @@ def correct(doc_id: uuid.UUID, eid: int, body: Correction):
         review = needs_review(issues)
         save_extraction(s, str(doc_id), 0, inv, review, eid=eid)
         s.execute(text("DELETE FROM validation_issues WHERE extraction_id=:e"), {"e": eid})
+        s.execute(text("UPDATE extractions SET approved_at=NULL, approved_by=NULL WHERE id=:e"), {"e": eid})   # data changed
         for i in issues:
             _issue(s, str(doc_id), eid, i)
         still = s.execute(text("SELECT count(*) FROM extractions WHERE document_id=:d AND needs_review"),
@@ -349,6 +360,54 @@ def correct(doc_id: uuid.UUID, eid: int, body: Correction):
         s.execute(text("UPDATE documents SET status=:st WHERE id=:d AND status IN ('completed','needs_review')"),
                   {"st": "needs_review" if still else "completed", "d": str(doc_id)})
     return jsonable({"extraction_id": eid, "needs_review": review, "issues": [i.as_dict() for i in issues]})
+
+
+# ---------------------------------------------------------------- approve
+class Approval(BaseModel):
+    approved_by: str | None = Field(default=None, max_length=100)
+
+
+def _approve(s, doc_id: str, eids: list[int] | None, by: str | None) -> dict:
+    """A reviewer confirms invoices as they are. Their open issues are kept but marked resolved (audit trail),
+    so a legitimate duplicate or a low-confidence-but-correct field stops blocking the document."""
+    d = _get_doc(s, doc_id)
+    if d["status"] not in ("completed", "needs_review"):
+        raise HTTPException(409, "document is not ready for review")
+    by = (by or "reviewer").strip()[:100] or "reviewer"
+    q = "SELECT id FROM extractions WHERE document_id=:d AND needs_review"
+    p: dict = {"d": doc_id}
+    if eids is not None:
+        q += " AND id = ANY(:ids)"; p["ids"] = eids
+    ids = [r[0] for r in s.execute(text(q), p)]
+    if eids is not None and not ids and not rows(s, "SELECT 1 FROM extractions WHERE document_id=:d AND id = ANY(:ids)", d=doc_id, ids=eids):
+        raise HTTPException(404, "extraction not found")
+    if ids:
+        s.execute(text("UPDATE extractions SET needs_review=false, approved_at=now(), approved_by=:b WHERE id = ANY(:ids)"),
+                  {"b": by, "ids": ids})
+        s.execute(text("UPDATE validation_issues SET resolved=true, resolved_at=now(), resolved_by=:b "
+                       "WHERE extraction_id = ANY(:ids) AND NOT resolved"), {"b": by, "ids": ids})
+    if eids is None:        # "approve all" also settles document-level notes (duplicate file, warnings, nothing found)
+        s.execute(text("UPDATE validation_issues SET resolved=true, resolved_at=now(), resolved_by=:b "
+                       "WHERE document_id=:d AND extraction_id IS NULL AND NOT resolved"), {"b": by, "d": doc_id})
+    still = s.execute(text("SELECT count(*) FROM extractions WHERE document_id=:d AND needs_review"), {"d": doc_id}).scalar_one()
+    no_open_doc_errors = eids is None or not s.execute(text(
+        "SELECT count(*) FROM validation_issues WHERE document_id=:d AND extraction_id IS NULL AND severity='error' AND NOT resolved"),
+        {"d": doc_id}).scalar_one()
+    status = "needs_review" if (still or not no_open_doc_errors) else "completed"
+    s.execute(text("UPDATE documents SET status=:st WHERE id=:d"), {"st": status, "d": doc_id})
+    return {"approved": ids, "status": status, "remaining": still}
+
+
+@app.post("/documents/{doc_id}/extractions/{eid}/approve")
+def approve_extraction(doc_id: uuid.UUID, eid: int, body: Approval | None = None):
+    with session() as s:
+        return _approve(s, str(doc_id), [eid], body.approved_by if body else None)
+
+
+@app.post("/documents/{doc_id}/approve")
+def approve_document(doc_id: uuid.UUID, body: Approval | None = None):
+    with session() as s:
+        return _approve(s, str(doc_id), None, body.approved_by if body else None)
 
 
 # -------------------------------------------------------------- reprocess

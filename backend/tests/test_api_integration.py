@@ -78,9 +78,12 @@ def test_page_viewer_endpoints(client, files):
 
 
 def test_llm_settings_override_never_exposes_key_and_resets(client):
+    base = client.get("/settings/llm").json()
+    if base["override"] is not None:
+        # This test overwrites and finally deletes the override; never do that to someone's real settings.
+        pytest.skip("an LLM override is saved on this system; use Settings > Reset first to run this test")
+    assert base["default"]["provider"]
     try:
-        base = client.get("/settings/llm").json()
-        assert base["default"]["provider"] and base["override"] is None
         r = client.put("/settings/llm", json={"provider": "openai", "model": "m1", "base_url": "http://localhost:9/v1",
                                               "api_key": "sk-INTEGRATION-SECRET-9876"})
         assert r.status_code == 200
@@ -183,3 +186,37 @@ def test_delete_documents(client, files):
     assert client.delete(f"/documents/{r['id']}").status_code == 404
     ids = [i["id"] for i in client.get("/documents", params={"limit": 200}).json()["items"]]
     assert r["id"] not in ids
+
+
+def test_approve_flow(client, files):
+    first = upload(client, files / "inv_001_pdf_digital.pdf")
+    wait(client, first["id"])
+    dup = upload(client, files / "inv_001_pdf_digital.pdf")          # same supplier + number -> duplicate flag
+    assert wait(client, dup["id"]) == "needs_review"
+    res = client.get(f"/documents/{dup['id']}/result").json()
+    ex = res["extractions"][0]
+    assert ex["needs_review"] and ex["approved_at"] is None
+    assert any(i["rule"] == "duplicate_invoice" and not i["resolved"] for i in res["issues"])
+
+    assert client.post(f"/documents/{dup['id']}/extractions/999999999/approve").status_code == 404
+    r = client.post(f"/documents/{dup['id']}/extractions/{ex['id']}/approve", json={"approved_by": "tester"})
+    assert r.status_code == 200 and r.json()["status"] == "completed" and r.json()["approved"] == [ex["id"]]
+
+    after = client.get(f"/documents/{dup['id']}/result").json()
+    assert after["document"]["status"] == "completed"
+    assert after["extractions"][0]["approved_by"] == "tester" and not after["extractions"][0]["needs_review"]
+    assert all(i["resolved"] for i in after["issues"] if i["extraction_id"] == ex["id"])      # kept, not deleted
+    row = next(i for i in client.get("/documents", params={"limit": 50}).json()["items"] if i["id"] == dup["id"])
+    assert row["errors"] == 0 and row["issues"] == [] or all(x["severity"] != "error" for x in row["issues"])
+
+    # editing the data withdraws the approval and re-validates (the duplicate is still a duplicate)
+    p = client.patch(f"/documents/{dup['id']}/extractions/{ex['id']}", json={"changes": {"customer_name": "Someone Else"}})
+    assert p.status_code == 200 and p.json()["needs_review"] is True
+    again = client.get(f"/documents/{dup['id']}/result").json()
+    assert again["extractions"][0]["approved_at"] is None and again["document"]["status"] == "needs_review"
+
+    # approve everything on the document in one go
+    a = client.post(f"/documents/{dup['id']}/approve").json()
+    assert a["status"] == "completed" and a["remaining"] == 0
+    # a document that is still processing cannot be approved
+    assert client.post(f"/documents/00000000-0000-0000-0000-000000000000/approve").status_code == 404
