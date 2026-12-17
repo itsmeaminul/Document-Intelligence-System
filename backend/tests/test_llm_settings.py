@@ -243,3 +243,10 @@ def test_extract_invoices_provider_none_means_rules_only(monkeypatch):
     content = ExtractedContent(file_type="pdf", pages=[PageContent(page=1, text="hello world", method="text_layer")])
     invs = service.extract_invoices(content, provider=None)
     assert invs and any("no LLM" in n for n in invs[0].notes)
+
+
+@pytest.mark.parametrize("url", ["http://h:11434", "http://h:11434/", "http://h:11434/v1", "http://h:11434/v1/", "http://h:11434/api"])
+def test_ollama_accepts_openai_style_url(calls, url):
+    calls["queue"].append(Resp(200, {"message": {"content": json.dumps(INVOICE)}}))
+    OllamaProvider(LLMConfig("ollama", "qwen2.5:3b", url, "", False, 5)).extract("text")
+    assert calls["calls"][0]["url"] == "http://h:11434/api/chat"

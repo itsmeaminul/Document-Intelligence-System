@@ -219,6 +219,12 @@ class OllamaProvider(LLMProvider):
             raise LLMError("Ollama URL is not set")
         cfg.timeout *= 4                      # local models on CPU are slow
         super().__init__(cfg)
+        # People paste the OpenAI-style URL (http://host:11434/v1). The native API lives at the root.
+        root = cfg.base_url.strip().rstrip("/")
+        for suffix in ("/v1", "/api"):
+            if root.endswith(suffix):
+                root = root[: -len(suffix)]
+        self.root = root
 
     def extract(self, text: str) -> dict:
         c = self.cfg
@@ -227,7 +233,7 @@ class OllamaProvider(LLMProvider):
             "messages": [{"role": "system", "content": SYSTEM_PROMPT},
                          {"role": "user", "content": f"Invoice text:\n\n{text}"}],
         }
-        r = self._post(f"{c.base_url.rstrip('/')}/api/chat", body, {}, retry=False)
+        r = self._post(f"{self.root}/api/chat", body, {}, retry=False)
         if r.status_code != 200:
             raise self._fail(r)
         return self._usable(lambda: parse_json_object(r.json()["message"]["content"]), "json")
