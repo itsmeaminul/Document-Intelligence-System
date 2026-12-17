@@ -74,25 +74,27 @@ python scripts/generate_dataset.py --out data/sample --count 20 --seed 1
 
 All routes need `X-API-Key` except `GET /health`.
 
-| Method | Path                                                                                          | Purpose                                                                                                 |
-| ------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| POST   | `/documents`                                                                                | Upload one or many files (multipart `files`). Per-file result; content-type validated by magic bytes. |
-| GET    | `/documents?status=&q=&sort=&order=&limit=&offset=` | List with status filter, search (file / supplier / invoice no.), sort (uploaded, name, pages, total), pagination. Each row carries supplier, invoice no., total, invoice count and open issues. |
-| GET    | `/documents/stats` | Counts per status, invoices extracted and open errors in one query. |
-| GET    | `/documents/{id}/status`                                                                    | Status + stage events (progress, durations, errors).                                                    |
-| GET    | `/documents/{id}/result`                                                                    | Extracted invoices, confidences/sources, validation issues.                                             |
-| GET    | `/documents/{id}/pages?q=`                                                                  | Per-page metadata (method, OCR confidence, chars) and in-document search match counts.                  |
-| GET    | `/documents/{id}/pages/{n}`                                                                 | Text of one page.                                                                                       |
-| GET    | `/documents/{id}/pages/{n}/image`                                                           | Original page rendered as PNG (PDF/image only).                                                         |
-| GET    | `/documents/{id}/text`                                                                      | All extracted text as a plain-text download.                                                            |
-| PATCH  | `/documents/{id}/extractions/{eid}`                                                         | Manual correction (audited in `corrections`), re-validates.                                           |
-| POST   | `/documents/{id}/reprocess`                                                                 | Re-run a document.                                                                                      |
-| POST   | `/documents/reprocess-failed`                                                               | Re-queue all failed documents.                                                                          |
-| POST   | `/documents/reprocess-batch` | Re-queue selected documents (`{"ids": [...]}`, max 200); ones already running are skipped. |
-| GET / PUT / DELETE | `/settings/llm`                                                                      | Read, override or reset the LLM provider / model / base URL / API key (key is write-only).                |
-| POST   | `/settings/llm/test`                                                                          | One tiny extraction with the active LLM settings; reports ok/latency/error.                              |
-| GET    | `/search?q=&mode=keyword\|semantic\|hybrid&supplier=&currency=&min_total=&max_total=&status=` | Search.                                                                                                 |
-| GET    | `/health`                                                                                   | Liveness.                                                                                               |
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/documents` | Upload one or many files (multipart `files`). Per-file result; content-type validated by magic bytes. |
+| GET | `/documents` | List documents. Query: `status`, `q` (file / supplier / invoice no.), `sort` (uploaded, name, pages, total), `order`, `limit`, `offset`. Each row has supplier, invoice no., total, invoice count and open issues. |
+| GET | `/documents/stats` | Counts per status, invoices extracted and open errors in one query. |
+| GET | `/documents/{id}/status` | Status + stage events (progress, durations, errors). |
+| GET | `/documents/{id}/result` | Extracted invoices, confidences/sources, validation issues. |
+| GET | `/documents/{id}/pages` | Per-page metadata (method, OCR confidence, chars). `?q=` adds in-document match counts. |
+| GET | `/documents/{id}/pages/{n}` | Text of one page. |
+| GET | `/documents/{id}/pages/{n}/image` | Original page rendered as PNG (PDF/image only). |
+| GET | `/documents/{id}/text` | All extracted text as a plain-text download. |
+| PATCH | `/documents/{id}/extractions/{eid}` | Manual correction (audited in `corrections`), re-validates. |
+| POST | `/documents/{id}/reprocess` | Re-run a document. |
+| POST | `/documents/reprocess-failed` | Re-queue all failed documents. |
+| POST | `/documents/reprocess-batch` | Re-queue selected documents (`{"ids": [...]}`, max 200); running ones are skipped. |
+| DELETE | `/documents/{id}` | Delete a document, its data and stored file (409 while it is being processed). |
+| POST | `/documents/delete-batch` | Delete selected documents (`{"ids": [...]}`, max 200); running ones are skipped. |
+| GET / PUT / DELETE | `/settings/llm` | Read, override or reset the LLM provider / model / base URL / API key (key is write-only). |
+| POST | `/settings/llm/test` | One tiny extraction with the active LLM settings; reports ok/latency/error. |
+| GET | `/search` | Search. Query: `q`, `mode` (`keyword`, `semantic`, `hybrid`), `supplier`, `currency`, `min_total`, `max_total`, `status`. |
+| GET | `/health` | Liveness. |
 
 Extraction result shape (every field may be `null`):
 
