@@ -309,3 +309,31 @@ details.fold { margin-top:18px; } details.fold[open] summary { margin-bottom:10p
 .badge.b-semantic { color:var(--info); background:var(--info-bg); border-color:transparent; }
 .badge.b-similar,.badge.b-prefix { color:var(--warn); background:var(--warn-bg); border-color:transparent; }
 .exbtn { padding:6px 14px; border-radius:999px; font-weight:550; }
+
+/* ---- footer: same height and look as the header ---- */
+body { min-height:100vh; display:flex; flex-direction:column; } main { flex:1; width:100%; }
+.foot { background:color-mix(in srgb,var(--card) 88%,transparent); border-top:1px solid var(--line); }
+.foot-in { max-width:1120px; margin:0 auto; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.foot-dev { display:flex; align-items:center; gap:8px; } .foot-logo svg { display:block; border-radius:8px; }
+.foot-avatar { width:32px; height:32px; border-radius:50%; object-fit:cover; display:block; flex:none;
+  border:2px solid var(--card); box-shadow:0 0 0 1px var(--line), 0 1px 3px rgba(0,0,0,.12);
+  transition:box-shadow .2s, transform .2s; }
+.foot-me { display:inline-flex; align-items:center; gap:8px; color:inherit; padding:4px 10px 4px 4px; margin-left:-4px;
+  border-radius:999px; transition:background .2s; }
+.foot-me .me-name, .foot-me .me-role { transition:color .2s; }
+.foot-me .me-role { color:var(--muted); }
+.foot-me:hover { text-decoration:none; background:color-mix(in srgb,var(--brand) 8%,transparent); }
+.foot-me:hover .me-name { color:var(--brand); }
+.foot-me:hover .me-role { color:var(--brand2); }
+.foot-me:hover .foot-avatar { box-shadow:0 0 0 2px var(--brand), 0 2px 6px color-mix(in srgb,var(--brand) 35%,transparent); transform:scale(1.06); }
+.foot-me:focus-visible { outline:2px solid color-mix(in srgb,var(--brand) 50%,transparent); outline-offset:2px; }
+.foot-links { display:flex; align-items:center; gap:4px; }
+.foot-links a { color:var(--muted); padding:6px 12px; border-radius:8px; font-weight:550; }
+.foot-links a:hover { background:var(--soft); color:var(--brand); text-decoration:none; }
+@media (max-width:640px) { .foot-in { height:auto; padding:10px 16px; flex-direction:column; } }
+.foot-links .ico { all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:8px; height:34px; min-width:34px; justify-content:center;
+  border-radius:10px; color:var(--muted); transition:background .12s,color .12s,transform .12s; }
+.foot-links .ico:hover { background:color-mix(in srgb,var(--brand) 10%,transparent); color:var(--brand); transform:translateY(-1px); }
+.foot-links .ico:focus-visible { outline:2px solid color-mix(in srgb,var(--brand) 50%,transparent); }
+.foot-links .ico.phone.on { padding:0 12px; color:var(--brand); background:color-mix(in srgb,var(--brand) 10%,transparent); font-weight:600; font-size:13px; }
+.foot-links .copy { margin-left:8px; }
