@@ -20,6 +20,7 @@ services:
   api:
     build: ./backend
     env_file: .env
+    extra_hosts: ["host.docker.internal:host-gateway"]   # reach an LLM running on the host (Ollama, LM Studio)
     environment:
       DATABASE_URL: postgresql+psycopg://docintel:${POSTGRES_PASSWORD:-docintel}@db:5432/docintel
       REDIS_URL: redis://redis:6379/0
@@ -35,6 +36,7 @@ services:
   worker:
     build: ./backend
     env_file: .env
+    extra_hosts: ["host.docker.internal:host-gateway"]   # reach an LLM running on the host (Ollama, LM Studio)
     environment:
       DATABASE_URL: postgresql+psycopg://docintel:${POSTGRES_PASSWORD:-docintel}@db:5432/docintel
       REDIS_URL: redis://redis:6379/0

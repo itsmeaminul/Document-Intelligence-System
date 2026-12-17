@@ -77,6 +77,30 @@ def test_page_viewer_endpoints(client, files):
     assert "===== page 1 =====" in client.get(f"{base}/text").text
 
 
+def test_llm_settings_override_never_exposes_key_and_resets(client):
+    try:
+        base = client.get("/settings/llm").json()
+        assert base["default"]["provider"] and base["override"] is None
+        r = client.put("/settings/llm", json={"provider": "openai", "model": "m1", "base_url": "http://localhost:9/v1",
+                                              "api_key": "sk-INTEGRATION-SECRET-9876"})
+        assert r.status_code == 200
+        body = client.get("/settings/llm")
+        assert "INTEGRATION-SECRET" not in body.text                      # key is never returned
+        eff = body.json()["effective"]
+        assert eff["provider"] == "openai" and eff["model"] == "m1" and eff["key_hint"] == "…9876"
+        # a different URL must not inherit the saved key
+        r2 = client.put("/settings/llm", json={"provider": "openai", "base_url": "http://localhost:10/v1"}).json()
+        assert r2["effective"]["has_key"] is False
+        assert client.put("/settings/llm", json={"provider": "openai", "base_url": "http://169.254.169.254/x"}).status_code == 422
+        assert client.put("/settings/llm", json={"provider": "skynet"}).status_code == 422
+        client.put("/settings/llm", json={"provider": "rules"})
+        t = client.post("/settings/llm/test").json()
+        assert t["ok"] is True and t["provider"] == "rules"
+    finally:
+        reset = client.delete("/settings/llm").json()
+    assert reset["override"] is None and reset["effective"]["uses_override"] is False
+
+
 def test_spoofed_and_empty_files_rejected(client, tmp_path):
     bad = tmp_path / "evil.pdf"
     bad.write_bytes(b"MZ\x90\x00junk")

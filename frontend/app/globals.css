@@ -149,3 +149,14 @@ a.btn:hover { text-decoration:none; filter:brightness(.97); }
 .srcbtn { all:unset; cursor:pointer; color:var(--brand); font-size:12px; font-weight:600; } .srcbtn:hover { text-decoration:underline; }
 .nav-in nav { margin-left:auto; }
 
+
+/* ---- settings ---- */
+.setnow { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; padding:12px 14px; background:var(--soft); border:1px solid var(--line); border-radius:10px; margin-bottom:16px; }
+.setform { display:flex; flex-direction:column; gap:12px; max-width:640px; }
+.setform label { display:flex; flex-direction:column; gap:4px; font-weight:600; }
+.setform label .muted, .setform label .small { font-weight:400; }
+.notice { background:var(--warn-bg); color:var(--warn); border-radius:10px; padding:9px 12px; font-size:13px; }
+.testres { margin-top:10px; padding:10px 12px; border-radius:10px; font-size:13px; }
+.testres.good { background:var(--ok-bg); color:var(--ok); } .testres.badr { background:var(--bad-bg); color:var(--bad); }
+.okmsg { color:var(--ok); } .warn-t { color:var(--warn); font-weight:600; }
+code { background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:0 5px; font-size:12px; }

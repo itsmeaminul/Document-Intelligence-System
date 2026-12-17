@@ -8,9 +8,11 @@ from decimal import Decimal
 from sqlalchemy import text
 
 from app import embeddings
+from app.config import get_settings
 from app.db import session
 from app.extraction.schema import Invoice
 from app.extraction.service import extract_invoices
+from app.llm_config import resolve_provider
 from app.pipelines import ProcessingError, process_file
 from app.validation import Issue, needs_review, validate
 
@@ -69,7 +71,8 @@ def run_document(doc_id: str, final: bool = True) -> str:
                          "c": p.ocr_confidence, "e": embeddings.to_pg(vecs[k]) if vecs else None})
         with session() as s:
             with stage(s, doc_id, "extract_fields"):
-                invoices = extract_invoices(content)
+                # the LLM choice can be overridden in the Settings page; read it per document so no restart is needed
+                invoices = extract_invoices(content, provider=resolve_provider(get_settings()))
             if not final and any(i.llm_failed for i in invoices):
                 s.execute(text("UPDATE documents SET status='queued' WHERE id=:i"), {"i": doc_id})
                 return "llm_retry"

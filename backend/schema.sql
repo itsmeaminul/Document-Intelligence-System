@@ -93,3 +93,10 @@ CREATE TABLE processing_events (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX processing_events_doc_idx ON processing_events (document_id);
+
+-- UI-editable settings (LLM override). Created on first use as well, so existing databases need no migration.
+CREATE TABLE IF NOT EXISTS app_settings (
+    key        text PRIMARY KEY,
+    value      jsonb NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT now()
+);

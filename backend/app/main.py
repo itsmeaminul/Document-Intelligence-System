@@ -23,6 +23,7 @@ from app.db import session
 from app.extraction.normalize import normalize_currency, parse_date, parse_number
 from app.extraction.schema import CORE_FIELDS, Invoice, LineItem
 from app.pipelines import UnsupportedFileError, detect_kind
+from app.settings_api import router as settings_router
 from app.tasks import duplicate_lookup, save_extraction, _issue
 from app.validation import needs_review, validate
 from app.worker import process_document
@@ -44,6 +45,8 @@ app.add_middleware(
     allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:3000").split(","),
     allow_methods=["*"], allow_headers=["*"],
 )
+
+app.include_router(settings_router)
 
 CHUNK = 1024 * 1024
 

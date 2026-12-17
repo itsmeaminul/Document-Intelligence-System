@@ -15,8 +15,12 @@ KEY_FIELDS = ["invoice_number", "invoice_date", "supplier_name", "total", "curre
 LLM_CONFIDENCE = 0.7
 
 
+_UNSET = object()
+
+
 def extract_invoices(content: ExtractedContent, settings: Settings | None = None,
-                     provider: LLMProvider | None = None) -> list[Invoice]:
+                     provider: LLMProvider | None = _UNSET) -> list[Invoice]:
+    """provider: omit = use the .env default; None = rules only; or an explicit provider."""
     settings = settings or get_settings()
     if content.file_type == "spreadsheet":
         invs = []
@@ -24,7 +28,7 @@ def extract_invoices(content: ExtractedContent, settings: Settings | None = None
             invs.extend(extract_from_table(rows))
         return invs  # structured data needs no LLM
 
-    provider = provider if provider is not None else get_provider(settings)
+    provider = get_provider(settings) if provider is _UNSET else provider
     invoices, calls = [], 0
     for pages, text in split_invoices(content.pages):
         inv = extract_from_text(text)
