@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="logo" width="64" align="left" />
+
 # AI-Powered Document Intelligence System
 
 Upload invoices, receipts, scans and spreadsheets; the system extracts structured invoice data, validates it,

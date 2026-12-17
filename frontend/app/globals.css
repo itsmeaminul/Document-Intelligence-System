@@ -26,7 +26,7 @@ h1 { font-size:26px; letter-spacing:-.02em; margin:0 0 4px; } h2 { font-size:15p
 .nav-in { max-width:1120px; margin:0 auto; padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; }
 .brand { display:flex; align-items:center; gap:10px; font-weight:700; color:var(--ink); letter-spacing:-.01em; }
 .brand:hover { text-decoration:none; }
-.logo { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; color:#fff; background:linear-gradient(135deg,var(--brand),var(--brand2)); font-size:16px; }
+.brand svg { display:block; border-radius:9px; box-shadow:0 2px 8px rgba(79,70,229,.35); }
 .nav nav { display:flex; gap:4px; }
 .nav nav a { color:var(--muted); padding:6px 14px; border-radius:8px; font-weight:550; }
 .nav nav a:hover { background:var(--soft); text-decoration:none; }

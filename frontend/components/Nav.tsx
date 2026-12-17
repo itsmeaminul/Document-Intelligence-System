@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Logo from "./Logo";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -29,7 +30,7 @@ export default function Nav() {
     <header className="nav">
       <div className="nav-in">
         <Link href="/" className="brand">
-          <span className="logo">◈</span> Document Intelligence
+          <Logo size={32} /> Document Intelligence
         </Link>
         <nav>
           {item("/", "Documents", path === "/" || path.startsWith("/documents"))}
