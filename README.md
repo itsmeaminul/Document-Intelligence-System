@@ -111,13 +111,61 @@ erDiagram
   extractions ||--o{ line_items : has
   extractions ||--o{ corrections : audited_by
   extractions ||--o{ validation_issues : about
-  documents { uuid id PK; text filename; char sha256; text status; int page_count; text error; int attempts }
-  document_text { bigint id PK; int page; text text; text method; real ocr_confidence; vector1024 embedding; tsvector tsv }
-  extractions { bigint id PK; jsonb data; jsonb confidences; text invoice_number; text supplier_name; numeric total; bool needs_review }
-  line_items { bigint id PK; text description; numeric quantity; numeric unit_price; numeric amount }
-  validation_issues { bigint id PK; text rule; text severity; text field; text message }
-  corrections { bigint id PK; text field; text old_value; text new_value; text corrected_by }
-  processing_events { bigint id PK; text stage; text status; int duration_ms; text detail }
+  documents {
+    uuid id PK
+    text filename
+    char sha256
+    text status
+    int page_count
+    text error
+    int attempts
+  }
+  document_text {
+    bigint id PK
+    int page
+    text text
+    text method
+    real ocr_confidence
+    vector1024 embedding
+    tsvector tsv
+  }
+  extractions {
+    bigint id PK
+    jsonb data
+    jsonb confidences
+    text invoice_number
+    text supplier_name
+    numeric total
+    bool needs_review
+  }
+  line_items {
+    bigint id PK
+    text description
+    numeric quantity
+    numeric unit_price
+    numeric amount
+  }
+  validation_issues {
+    bigint id PK
+    text rule
+    text severity
+    text field
+    text message
+  }
+  corrections {
+    bigint id PK
+    text field
+    text old_value
+    text new_value
+    text corrected_by
+  }
+  processing_events {
+    bigint id PK
+    text stage
+    text status
+    int duration_ms
+    text detail
+  }
 ```
 
 ## Validation rules
@@ -147,7 +195,7 @@ budget, and the API (auth, upload, processing, rejection, corrections, reprocess
 ## Evaluation
 
 See [`docs/EVALUATION.md`](docs/EVALUATION.md): 100 % document success on 65 valid files, 99.2 % field accuracy on
-text documents (87.9 % rules-only), 1000-page PDF in ~20 min with 1000/1000 invoices found. Synthetic data: read the
+text documents (87.9 % rules-only), 1000-page PDF in ~5 min (310 s, int8 embeddings) with 1000/1000 invoices found. Synthetic data: read the
 limitations section.
 
 ```bash
