@@ -135,6 +135,37 @@ Caveat: this PDF had already been processed earlier, so all 1000 invoices were f
 Retrieval cost of int8 (150 docs): English P@10 0.99 vs 0.98, Bangla 0.95 vs 0.97, supplier hit@1 1.00 vs 1.00,
 invoice-number hit@1 0.20 vs 0.325 (the one weaker area).
 
+## 4.2 Search quality checks (live system, 70 documents)
+
+Measured with the running API after loading the seed-777 set (60 invoices) plus 11 real-world invoices.
+
+**Semantic relevance floor.** BGE-M3 gives every query a fairly high cosine score, so without a floor a nonsense query
+still "finds" the closest-looking documents. Top cosine score per query (16 real queries, 10 nonsense ones):
+
+| | Top score range |
+|---|---|
+| Real concept queries (`office chair`, `brake cables repair`, `tax invoice`, `invoice for computer hardware`, …) | 0.52 – 0.73 |
+| Exact supplier names (`Barr-Dean`, `Bowman and Sons`, …) | 0.40 – 0.57 |
+| Nonsense / off-topic (`xyzzyqwerty`, `how to bake bread`, `DROP TABLE documents;--`, …) | 0.32 – 0.485 |
+
+The floor is set to **0.50** (`SEMANTIC_MIN_SCORE`): all 10 nonsense queries now return nothing, concept queries
+still work. The margin is small (0.485 vs 0.50) and the query set is small, so this is a tuned default, not a proof.
+Name queries that score below the floor are still found by the keyword side (exact words, name match, typo-tolerant
+names), so they are not lost in the default *Smart* mode. Invoice numbers and amounts skip the semantic side entirely.
+
+**Typo-tolerant names (pg_trgm).** 77 one-letter typos (substitution, deletion, swap) generated from the 48 supplier
+names, matched with `word_similarity` (also on the name without spaces/punctuation):
+
+| Threshold | Typos that find their supplier | Typo also matches another supplier | Unrelated words (max score) |
+|---|---|---|---|
+| 0.30 | 92 % | 39 % | above threshold |
+| 0.40 (chosen) | 83 % | 26 % | 0.38, below |
+| 0.50 | 61 % | 12 % | below |
+
+At 0.40 an unrelated word (`payment`, `landing`: 0.38) does not match; extra matches for a typo are ranked below the
+right supplier by similarity. Before the change, `startech`, `Zylkar` and `brak` found nothing in keyword mode; now they
+find Star Tech, Zylker PC Builds and the brake-cable invoices.
+
 ## 5. Embedding model choice (`scripts/embedding_benchmark.py`, 300 synthetic invoices)
 
 | | MiniLM-L6 | BGE-M3 |

@@ -95,7 +95,7 @@ All routes need `X-API-Key` except `GET /health`.
 | POST | `/documents/delete-batch` | Delete selected documents (`{"ids": [...]}`, max 200); running ones are skipped. |
 | GET / PUT / DELETE | `/settings/llm` | Read, override or reset the LLM provider / model / base URL / API key (key is write-only). |
 | POST | `/settings/llm/test` | One tiny extraction with the active LLM settings; reports ok/latency/error. |
-| GET | `/search` | Search. Query: `q`, `mode` (`keyword`, `semantic`, `hybrid`), `supplier`, `currency`, `min_total`, `max_total`, `status`. |
+| GET | `/search` | Search. Query: `q`, `mode` (`keyword`, `semantic`, `hybrid`), `supplier`, `currency`, `min_total`, `max_total`, `status`, `limit`. Keyword = whole words, then names, word starts and typo-tolerant names (trigram); semantic has a relevance floor; hybrid fuses both (RRF). Each result says how it matched and carries supplier, invoice no. and total. |
 | GET | `/health` | Liveness. |
 
 Extraction result shape (every field may be `null`):
@@ -233,6 +233,12 @@ plus clickable tiles, search (file / supplier / invoice no.), sortable columns, 
 invoice number, issue chips with the reason (hover for detail), a four-step progress indicator while a
 document is processing, multi-select with *Reprocess selected*, and drag-and-drop anywhere on the page.
 
+**Search page.** Results appear as you type (the query is kept in the URL, so a search can be shared). Three modes:
+*Smart* (default), *Exact words* and *By meaning*. Matched words are highlighted, every result shows supplier, invoice
+number, total and status, and a badge says how it matched (Exact, Name match, Word start, Similar spelling, Similar meaning).
+Typos in names (`Zylkar` → Zylker) and word starts (`brak` → brake) are found; a nonsense query returns *no results*
+instead of the closest-looking documents. Invoice numbers and amounts are looked up exactly, without similar-meaning noise.
+
 **Review page.** The original page sits next to the form (sticky, with page navigation), so values can be checked without
 scrolling. Each check message appears under the field or line item it is about, with a source/confidence badge per field.
 *Approve invoice* / *Approve all* let a reviewer accept a flagged invoice as it is (for example a genuine duplicate);
@@ -295,7 +301,7 @@ Document-Intelligence-System/
 │   ├── app/
 │   │   ├── page.tsx                 home / upload / list
 │   │   ├── documents/[id]/page.tsx  document detail
-│   │   ├── search/page.tsx          keyword + semantic search
+│   │   ├── search/page.tsx          search as you type: exact, typo-tolerant and by meaning
 │   │   ├── settings/page.tsx        LLM provider settings
 │   │   ├── api/proxy/[...path]/     server-side proxy (adds API key)
 │   │   └── layout.tsx · globals.css · icon.svg
