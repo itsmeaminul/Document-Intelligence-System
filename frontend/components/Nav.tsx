@@ -34,7 +34,6 @@ export default function Nav() {
         <nav>
           {item("/", "Documents", path === "/" || path.startsWith("/documents"))}
           {item("/search", "Search", path.startsWith("/search"))}
-          {item("/compare", "Cross-verify", path.startsWith("/compare"))}
         </nav>
         <ThemeToggle />
       </div>

@@ -77,31 +77,6 @@ def test_page_viewer_endpoints(client, files):
     assert "===== page 1 =====" in client.get(f"{base}/text").text
 
 
-def test_cross_verify_pdf_vs_csv(client, files, tmp_path):
-    import csv, json
-    truth = json.loads((files / "labels.json").read_text())["inv_001_pdf_digital.pdf"][0]
-    path = tmp_path / "same_invoice.csv"
-    with open(path, "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["Inv #", "Invoice Date", "Vendor", "Customer", "Ccy", "Item", "Quantity", "Rate", "Line Total",
-                    "Net", "VAT", "Grand Total"])
-        for li in truth["line_items"]:
-            w.writerow([truth["invoice_number"], truth["invoice_date"], truth["supplier_name"], truth["customer_name"],
-                        truth["currency"], li["description"], li["quantity"], li["unit_price"], li["amount"],
-                        truth["subtotal"], truth["tax"], round(truth["total"] + 5, 2)])      # tampered total
-    pdf = upload(client, files / "inv_001_pdf_digital.pdf")
-    sheet = upload(client, path)
-    assert wait(client, pdf["id"]) in ("completed", "needs_review")
-    assert wait(client, sheet["id"]) in ("completed", "needs_review")
-    r = client.post("/verify", json={"group_a": [pdf["id"]], "group_b": [sheet["id"]]}).json()
-    assert r["consistent"] is False
-    row = next(x for x in r["rows"] if x["invoice_number"] == truth["invoice_number"])
-    assert row["status"] == "mismatch"
-    assert any(d["field"] == "total" for d in row["diffs"])
-    same = client.post("/verify", json={"group_a": [pdf["id"]], "group_b": [pdf["id"]]}).json()
-    assert same["consistent"] is True and same["summary"]["match"] >= 1
-
-
 def test_spoofed_and_empty_files_rejected(client, tmp_path):
     bad = tmp_path / "evil.pdf"
     bad.write_bytes(b"MZ\x90\x00junk")

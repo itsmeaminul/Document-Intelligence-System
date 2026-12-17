@@ -16,8 +16,6 @@ Record with any screen recorder. Have `docker compose up -d` running and a sampl
 5. **Failure and reprocess (4:30)**: the corrupt file's short error; press **Retry failed**.
 6. **Search (5:00)**: keyword (`Duncan`), semantic (`ink cartridge for office printer`), Bangla
    (`প্রিন্টারের কালির কার্টিজ`), then add filters (currency, min total).
-7. **Cross-verification (6:15)**: in `http://localhost:8000/docs` call `POST /verify` with a PDF group and a
-   spreadsheet group; show the mismatch/missing report.
-8. **Tests and evaluation (7:00)**: run `pytest`, then open `docs/EVALUATION.md` and read the headline numbers and
+7. **Tests and evaluation (6:15)**: run `pytest`, then open `docs/EVALUATION.md` and read the headline numbers and
    the limitations (synthetic data, OCR name errors, embedding time on 1000 pages).
-9. **AI disclosure (7:45)**: mention `docs/AI_DISCLOSURE.md`.
+8. **AI disclosure (7:45)**: mention `docs/AI_DISCLOSURE.md`.

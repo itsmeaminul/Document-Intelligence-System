@@ -91,3 +91,4 @@ FastAPI instead of NestJS; NO Claude key available -> hybrid rules + local Ollam
 - (old) Day 3 TODO: Next.js UI, evaluation (needs varied-layout dataset + 1000-page run), README, architecture diagram, AI-use disclosure, video.
 - Day 1 remaining: none blocking. Next: Day 2 (extraction, validation, API, Celery, search).
 - Done: int8 BGE-M3 (image 5.34 -> 2.61 GB, 1000 pages 1198 -> 310 s, accuracy unchanged), page-by-page viewer (prev/next/jump/search/original image), light/dark/system theme toggle.
+- Removed the cross-verification feature (UI, `/verify`, tests, evaluation): it is mentioned only in the assignment's Scenario text, not in any Task 1-7 or Deliverable. Task 3 (within-document consistency) is unaffected.

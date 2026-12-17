@@ -1,7 +1,7 @@
 # AI-Powered Document Intelligence System
 
 Upload invoices, receipts, scans and spreadsheets; the system extracts structured invoice data, validates it,
-flags what needs a human, cross-checks documents against each other, and makes everything searchable
+flags what needs a human, and makes everything searchable
 (keyword, semantic, and Bangla/English) through a REST API and a web UI.
 
 ## Architecture
@@ -20,7 +20,7 @@ flowchart LR
   P1 & P2 & P3 --> X[Rules extractor]
   X -->|gaps only| L[LLM: Gemini / Ollama]
   L -->|grounding check| X
-  X --> V[Validation + cross-verification]
+  X --> V[Validation]
   V --> E[BGE-M3 ONNX embeddings]
   E --> D
   W --> D
@@ -86,7 +86,6 @@ All routes need `X-API-Key` except `GET /health`.
 | POST   | `/documents/{id}/reprocess`                                                                 | Re-run a document.                                                                                      |
 | POST   | `/documents/reprocess-failed`                                                               | Re-queue all failed documents.                                                                          |
 | GET    | `/search?q=&mode=keyword\|semantic\|hybrid&supplier=&currency=&min_total=&max_total=&status=` | Search.                                                                                                 |
-| POST   | `/verify`                                                                                   | Cross-verify two document groups (PDF vs PDF, PDF vs Excel) by invoice number.                          |
 | GET    | `/health`                                                                                   | Liveness.                                                                                               |
 
 Extraction result shape (every field may be `null`):
@@ -174,8 +173,6 @@ Missing required fields · unparsable/future/implausible dates · unknown ISO cu
 `quantity × unit_price ≠ amount` · `Σ line amounts ≠ subtotal` · `subtotal + tax ≠ total` (tolerance 0.02) ·
 implausible tax rate · duplicate invoice (same supplier + number) and duplicate file (sha256) · low confidence ·
 missing line items · LLM unavailable. Errors and the review-trigger warnings set `needs_review`.
-Cross-verification (`/verify`) compares invoices across two document sets by invoice number
-(missing on either side, date/currency/subtotal/tax/total mismatch, line-item count).
 
 ## Tests
 
@@ -189,7 +186,7 @@ API_URL=http://localhost:8000 API_KEY=... python -m pytest tests -q   # + API in
 52 unit tests pass locally; OCR tests (4) additionally need Tesseract (they pass inside the Docker image), and
 7 integration tests need a running stack. The suite covers: PDF text layer, OCR fallback, image OCR (PNG/JPG/TIFF),
 XLSX/XLS/CSV incl. multi-sheet, corrupt/empty/spoofed files, number/date normalisation, rules extraction,
-every validation rule, cross-verification, LLM hallucination discard, LLM failure degradation, per-document LLM
+every validation rule, LLM hallucination discard, LLM failure degradation, per-document LLM
 budget, and the API (auth, upload, processing, rejection, corrections, reprocess, search modes).
 
 ## Evaluation
@@ -218,8 +215,6 @@ python scripts/make_large_pdf.py --out data/large --pages 1000 && python scripts
 
 ## UI notes
 
-Cross-verification page (`/compare`): pick documents for side A and side B (PDF vs PDF, PDF vs Excel/CSV), get a
-per-invoice table of matches, mismatches and invoices missing on one side, with CSV export.
 Page-by-page text viewer (prev/next/jump, in-document search, original page image, keyboard arrows) and a
 light / system / dark theme toggle in the navigation bar.
 
@@ -235,7 +230,7 @@ with automated browser tests.
 ```
 backend/app/pipelines/   pdf.py image.py spreadsheet.py ocr.py detect.py   file → text/rows
 backend/app/extraction/  rules.py llm.py service.py normalize.py schema.py  text → structured invoice
-backend/app/validation.py   rules + cross-verification
+backend/app/validation.py   rules
 backend/app/tasks.py worker.py   background job
 backend/app/main.py      REST API        backend/app/embeddings.py   BGE-M3 ONNX
 backend/schema.sql       database        backend/tests/              automated tests

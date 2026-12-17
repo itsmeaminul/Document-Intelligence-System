@@ -217,7 +217,7 @@ def main():
                 Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)).save(out / name)
         labels[name] = [inv]
         if n % 3 == 0:
-            sheet_invs.append(inv)  # also appear in spreadsheets for cross-verification
+            sheet_invs.append(inv)  # also appear in spreadsheets
 
     for fmt, variant in (("xlsx", 0), ("csv", 0), ("xls", 0), ("xlsx", 1), ("csv", 1)):
         name = f"invoices_batch.{fmt}" if variant == 0 else f"invoices_alt_headers.{fmt}"

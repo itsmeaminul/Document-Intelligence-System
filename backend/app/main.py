@@ -24,7 +24,7 @@ from app.extraction.normalize import normalize_currency, parse_date, parse_numbe
 from app.extraction.schema import CORE_FIELDS, Invoice, LineItem
 from app.pipelines import UnsupportedFileError, detect_kind
 from app.tasks import duplicate_lookup, save_extraction, _issue
-from app.validation import compare_invoices, cross_verify, needs_review, validate
+from app.validation import needs_review, validate
 from app.worker import process_document
 
 log = logging.getLogger(__name__)
@@ -382,25 +382,3 @@ def search(q: str = Query(..., min_length=1, max_length=300), mode: str = Query(
             e["matched_by"].append(name)
     out = sorted(fused.values(), key=lambda x: x["rrf"], reverse=True)[:limit]
     return jsonable({"query": q, "mode": mode, "count": len(out), "results": out})
-
-
-# ------------------------------------------------------- cross-verification
-class VerifyRequest(BaseModel):
-    group_a: list[uuid.UUID]
-    group_b: list[uuid.UUID]
-
-
-@app.post("/verify")
-def verify(req: VerifyRequest):
-    """Cross-verify two sets of documents (PDF vs PDF, or PDF vs Excel) by invoice number."""
-    def load(ids):
-        with session() as s:
-            return [Invoice(**r["data"]) for r in rows(
-                s, "SELECT data FROM extractions WHERE document_id = ANY(CAST(:ids AS uuid[]))",
-                ids=[str(i) for i in ids])]
-    a, b = load(req.group_a), load(req.group_b)
-    issues = cross_verify(a, b, "group A", "group B")
-    table = compare_invoices(a, b)
-    summary = {k: sum(r["status"] == k for r in table) for k in ("match", "mismatch", "only_a", "only_b")}
-    return {"compared": {"a": len(a), "b": len(b)}, "consistent": not issues, "summary": summary,
-            "rows": table, "issues": [i.as_dict() for i in issues]}

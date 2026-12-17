@@ -1,4 +1,4 @@
-"""Validation rules for extracted invoices + cross-document verification."""
+"""Validation rules for extracted invoices."""
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -110,53 +110,3 @@ def validate(inv: Invoice, is_duplicate: Callable[[Invoice], str | None] | None 
 
 def needs_review(issues: list[Issue]) -> bool:
     return any(i.severity == "error" or i.rule in REVIEW_RULES for i in issues)
-
-
-# ------------------------------------------------------------ cross-verification
-
-
-def compare_invoices(a: list[Invoice], b: list[Invoice]) -> list[dict]:
-    """Row-per-invoice comparison of two sets, matched by invoice number.
-
-    status: match | mismatch | only_a | only_b; diffs: [{field, a, b, severity}].
-    """
-    key = lambda i: (i.invoice_number or "").strip().upper()  # noqa: E731
-    ma = {key(i): i for i in a if key(i)}
-    mb = {key(i): i for i in b if key(i)}
-    rows: list[dict] = []
-    for k in sorted(ma.keys() | mb.keys()):
-        x, y = ma.get(k), mb.get(k)
-        if x is None or y is None:
-            rows.append({"invoice_number": k, "status": "only_b" if x is None else "only_a", "diffs": []})
-            continue
-        diffs = []
-        for f in ("invoice_date", "currency"):
-            if getattr(x, f) and getattr(y, f) and getattr(x, f) != getattr(y, f):
-                diffs.append({"field": f, "a": str(getattr(x, f)), "b": str(getattr(y, f)), "severity": "error"})
-        for f in ("subtotal", "tax", "total"):
-            vx, vy = getattr(x, f), getattr(y, f)
-            if vx is not None and vy is not None and not _close(vx, vy):
-                diffs.append({"field": f, "a": str(vx), "b": str(vy), "severity": "error"})
-        if x.line_items and y.line_items and len(x.line_items) != len(y.line_items):
-            diffs.append({"field": "line_items", "a": str(len(x.line_items)), "b": str(len(y.line_items)),
-                          "severity": "warning"})
-        rows.append({"invoice_number": k, "status": "mismatch" if diffs else "match", "diffs": diffs})
-    return rows
-
-
-def cross_verify(a: list[Invoice], b: list[Invoice], label_a="A", label_b="B") -> list[Issue]:
-    """Compare two sets of invoices (PDF vs PDF, or PDF vs spreadsheet) by invoice number."""
-    out: list[Issue] = []
-    for r in compare_invoices(a, b):
-        k = r["invoice_number"]
-        if r["status"] == "only_a":
-            out.append(Issue("cross_missing", "error", "invoice_number", f"{k} is in {label_a} but not in {label_b}"))
-        elif r["status"] == "only_b":
-            out.append(Issue("cross_missing", "error", "invoice_number", f"{k} is in {label_b} but not in {label_a}"))
-        for d in r["diffs"]:
-            if d["field"] == "line_items":
-                msg = f"{k}: {d['a']} line items ({label_a}) vs {d['b']} ({label_b})"
-            else:
-                msg = f"{k}: {d['field']} {d['a']} ({label_a}) vs {d['b']} ({label_b})"
-            out.append(Issue("cross_mismatch", d["severity"], d["field"], msg))
-    return out
