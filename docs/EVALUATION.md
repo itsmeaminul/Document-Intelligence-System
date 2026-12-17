@@ -125,6 +125,30 @@ Caveat: this PDF had already been processed earlier, so all 1000 invoices were f
 Retrieval cost of int8 (150 docs): English P@10 0.99 vs 0.98, Bangla 0.95 vs 0.97, supplier hit@1 1.00 vs 1.00,
 invoice-number hit@1 0.20 vs 0.325 (the one weaker area).
 
+## 4.2 Cross-verification (PDF/image vs Excel), measured (`docs/crossverify.json`)
+
+`scripts/evaluate_crossverify.py data/eval2 --n 60 --seed 5`: 60 uploaded invoice files (digital PDF, scanned PDF, PNG, JPG, TIFF;
+clean to poor quality) are compared with an XLSX built from the ground truth with one injected fault per invoice (or none), plus
+5 invoices that exist only in the sheet. End to end: extraction errors on side A count against the result.
+
+| Fault injected | Detected |
+|---|---|
+| total changed | 8 / 8 |
+| tax changed | 5 / 5 |
+| subtotal changed | 4 / 4 |
+| date changed | 4 / 4 |
+| line item removed in sheet | 2 / 3 |
+| invoice missing from the sheet | 4 / 4 |
+| invoice only in the sheet | 5 / 5 |
+| **All faults** | **32 / 33 (97.0 %)** |
+| Clean invoices reported consistent | 30 / 32 (false-alarm rate 6.2 %) |
+
+* The one miss: a poor-quality TIFF where OCR also lost a line, so both sides had the same line count.
+* Both false alarms are poor scans where OCR read the currency `BDT` as `BOT`; the comparison correctly shows the
+  difference, but the cause is an OCR error, not a real mismatch. Clean/digital/medium: 0 false alarms in 22 clean invoices.
+* Limits: small sample (33 faults); a currency fault was not drawn by chance in this seed (so it is not measured here);
+  PDF-vs-PDF uses the same comparison function but was not measured separately; synthetic data.
+
 ## 5. Embedding model choice (`scripts/embedding_benchmark.py`, 300 synthetic invoices)
 
 | | MiniLM-L6 | BGE-M3 |

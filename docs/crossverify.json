@@ -1,0 +1,114 @@
+{
+  "files": 60,
+  "invoices_scored": 65,
+  "faults_injected": 33,
+  "faults_detected": 32,
+  "detection_rate_pct": 97.0,
+  "clean_invoices": 32,
+  "clean_reported_consistent": 30,
+  "false_alarm_rate_pct": 6.2,
+  "by_fault": {
+    "clean (no fault)": {
+      "detected": 30,
+      "total": 32,
+      "pct": 93.8
+    },
+    "date": {
+      "detected": 4,
+      "total": 4,
+      "pct": 100.0
+    },
+    "line_removed": {
+      "detected": 2,
+      "total": 3,
+      "pct": 66.7
+    },
+    "missing_in_b": {
+      "detected": 4,
+      "total": 4,
+      "pct": 100.0
+    },
+    "only_in_b": {
+      "detected": 5,
+      "total": 5,
+      "pct": 100.0
+    },
+    "subtotal": {
+      "detected": 4,
+      "total": 4,
+      "pct": 100.0
+    },
+    "tax": {
+      "detected": 5,
+      "total": 5,
+      "pct": 100.0
+    },
+    "total": {
+      "detected": 8,
+      "total": 8,
+      "pct": 100.0
+    }
+  },
+  "false_alarms_by_quality": {
+    "clean": {
+      "false_alarms": 0,
+      "clean": 6
+    },
+    "digital": {
+      "false_alarms": 0,
+      "clean": 8
+    },
+    "medium": {
+      "false_alarms": 0,
+      "clean": 8
+    },
+    "poor": {
+      "false_alarms": 2,
+      "clean": 10
+    }
+  },
+  "misses": [
+    {
+      "invoice": "INV-2025-00020",
+      "file": "inv_020_tiff_poor.tiff",
+      "fault": "line_removed",
+      "status": "match",
+      "diffs": []
+    }
+  ],
+  "false_alarms": [
+    {
+      "invoice": "INV-2025-00012",
+      "file": "inv_012_pdf_scan_poor.pdf",
+      "status": "mismatch",
+      "diffs": [
+        {
+          "field": "currency",
+          "a": "BOT",
+          "b": "BDT",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "invoice": "INV-2025-00034",
+      "file": "inv_034_jpg_poor.jpg",
+      "status": "mismatch",
+      "diffs": [
+        {
+          "field": "currency",
+          "a": "BOT",
+          "b": "BDT",
+          "severity": "error"
+        },
+        {
+          "field": "line_items",
+          "a": "3",
+          "b": "4",
+          "severity": "warning"
+        }
+      ]
+    }
+  ],
+  "seed": 5
+}
