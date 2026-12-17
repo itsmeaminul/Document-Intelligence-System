@@ -92,3 +92,4 @@ FastAPI instead of NestJS; NO Claude key available -> hybrid rules + local Ollam
 - Day 1 remaining: none blocking. Next: Day 2 (extraction, validation, API, Celery, search).
 - Done: int8 BGE-M3 (image 5.34 -> 2.61 GB, 1000 pages 1198 -> 310 s, accuracy unchanged), page-by-page viewer (prev/next/jump/search/original image), light/dark/system theme toggle.
 - Removed the cross-verification feature (UI, `/verify`, tests, evaluation): it is mentioned only in the assignment's Scenario text, not in any Task 1-7 or Deliverable. Task 3 (within-document consistency) is unaffected.
+- Done: pluggable LLM providers (Gemini, OpenAI-compatible, Anthropic, Ollama, rules) + Settings page overriding the .env default (encrypted key, per-document pickup, test button). Pinned tokenizers<1.0 (1.0 removed enable_truncation and broke a fresh image build).

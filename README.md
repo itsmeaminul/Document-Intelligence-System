@@ -20,7 +20,7 @@ flowchart LR
   T -->|JPG PNG TIFF| P2[Preprocess + Tesseract]
   T -->|XLSX XLS CSV| P3[pandas / openpyxl / xlrd]
   P1 & P2 & P3 --> X[Rules extractor]
-  X -->|gaps only| L[LLM: Gemini / Ollama]
+  X -->|gaps only| L[LLM: Gemini / OpenAI-compatible / Claude / Ollama]
   L -->|grounding check| X
   X --> V[Validation]
   V --> E[BGE-M3 ONNX embeddings]
@@ -43,7 +43,7 @@ flowchart LR
 | **Celery + Redis**                                                       | OCR and LLM calls are slow; `acks_late`, retries, hard time limit. LLM outages are retried later, then flagged.                                                                                       |
 | **PostgreSQL + pgvector**                                                | One store for metadata, JSONB results, full-text (`tsvector`) and vectors (HNSW).                                                                                                                     |
 | **BGE-M3 via ONNX Runtime**                                              | Multilingual (Bangla works: P@10 0.94 vs 0.32 for MiniLM); no PyTorch at runtime; 1.7× faster than PyTorch with identical vectors. Runs locally, so document text never leaves the machine for search. |
-| **Gemini is the only external call**                                     | Used only for fields the rules missed; free tier, so rate limits are handled (retry, per-document budget, flag for review). Use `LLM_PROVIDER=ollama` or `rules` to stay fully local.               |
+| **LLM is the only external call, and it is pluggable**                   | Used only for fields the rules missed. Providers: Gemini (default, free tier), any OpenAI-compatible endpoint (OpenAI, Groq, OpenRouter, LM Studio, vLLM), Anthropic Claude, Ollama (local), or rules-only. Rate limits are handled (retry, per-document budget, flag for review). Defaults come from `.env`; the Settings page overrides them. |
 
 ## Quick start
 
@@ -87,6 +87,8 @@ All routes need `X-API-Key` except `GET /health`.
 | PATCH  | `/documents/{id}/extractions/{eid}`                                                         | Manual correction (audited in `corrections`), re-validates.                                           |
 | POST   | `/documents/{id}/reprocess`                                                                 | Re-run a document.                                                                                      |
 | POST   | `/documents/reprocess-failed`                                                               | Re-queue all failed documents.                                                                          |
+| GET / PUT / DELETE | `/settings/llm`                                                                      | Read, override or reset the LLM provider / model / base URL / API key (key is write-only).                |
+| POST   | `/settings/llm/test`                                                                          | One tiny extraction with the active LLM settings; reports ok/latency/error.                              |
 | GET    | `/search?q=&mode=keyword\|semantic\|hybrid&supplier=&currency=&min_total=&max_total=&status=` | Search.                                                                                                 |
 | GET    | `/health`                                                                                   | Liveness.                                                                                               |
 
@@ -210,12 +212,20 @@ python scripts/make_large_pdf.py --out data/large --pages 1000 && python scripts
   (no path traversal), decompression-bomb guard for images, containers run as a non-root user.
 * Parameterised SQL everywhere; LLM output is schema-constrained and grounded before it is stored.
 * Error messages returned to clients do not contain server paths.
-* Secrets live in `.env` (git-ignored). Gemini receives only the text of documents that need an LLM; use
-  `LLM_PROVIDER=ollama|rules` for fully local processing.
+* Secrets live in `.env` (git-ignored). The chosen LLM receives only the text of documents that need an LLM; use
+  Ollama, a local OpenAI-compatible server, or rules-only for fully local processing.
+* API keys typed in the Settings page are encrypted at rest (Fernet; key from `SETTINGS_SECRET`, else `API_KEY`), never
+  returned by the API, never logged, dropped when the provider/URL changes, and the `.env` key is never sent to a URL
+  typed in the UI. Cloud-metadata addresses are refused as base URLs; localhost/private hosts are allowed (local LLMs).
 * **Not implemented:** per-client rate limiting, user accounts / per-user authorisation, virus scanning, TLS
   termination (put a reverse proxy in front for production).
 
 ## UI notes
+
+Settings page (`/settings`): pick the LLM provider (Gemini, OpenAI-compatible, Claude, Ollama, rules-only), model, base URL
+and API key. A saved override wins over `.env`; "Reset to default" returns to `.env`. It applies to the next document
+processed (the worker reads it per document, no restart). Local models running on the host: use
+`http://host.docker.internal:11434` (Ollama) or `:1234/v1` (LM Studio).
 
 Page-by-page text viewer (prev/next/jump, in-document search, original page image, keyboard arrows) and a
 light / system / dark theme toggle in the navigation bar.
@@ -224,18 +234,64 @@ light / system / dark theme toggle in the navigation bar.
 
 See the limitations section of the evaluation report. In short: synthetic evaluation data; OCR single-character
 errors in names are not detectable by arithmetic; BGE-M3 (int8, ONNX) embedding is still the largest stage (≈ 0.23 s/page on CPU; 1000 pages in 310 s end to end);
-Gemini free-tier rate limits add latency (handled by retries/flags); UI was verified at the HTTP/type level, not
+Gemini free-tier rate limits add latency (handled by retries/flags); only Gemini was tested against a real API: the OpenAI-compatible,
+Claude and Ollama adapters are covered by mocked-HTTP tests only; UI was verified at the HTTP/type level, not
 with automated browser tests.
 
 ## Repository layout
 
 ```
-backend/app/pipelines/   pdf.py image.py spreadsheet.py ocr.py detect.py   file → text/rows
-backend/app/extraction/  rules.py llm.py service.py normalize.py schema.py  text → structured invoice
-backend/app/validation.py   rules
-backend/app/tasks.py worker.py   background job
-backend/app/main.py      REST API        backend/app/embeddings.py   BGE-M3 ONNX
-backend/schema.sql       database        backend/tests/              automated tests
-frontend/                Next.js UI      scripts/                    dataset, evaluation, benchmarks
-docs/                    EVALUATION.md, AI_DISCLOSURE.md, WALKTHROUGH.md, raw result JSON
+Document-Intelligence-System/
+├── backend/                         Python · FastAPI + Celery
+│   ├── app/
+│   │   ├── main.py                  REST API (upload, status, results, search, corrections, reprocess, pages)
+│   │   ├── tasks.py                 background job (Celery)
+│   │   ├── worker.py                worker entrypoint
+│   │   ├── validation.py            validation rules
+│   │   ├── embeddings.py            BGE-M3 (ONNX int8)
+│   │   ├── config.py                .env settings
+│   │   ├── db.py                    database connection
+│   │   ├── llm_config.py            effective LLM config, key encryption, URL checks
+│   │   ├── settings_api.py          /settings/llm endpoints
+│   │   ├── pipelines/               file → text/rows
+│   │   │   ├── detect.py            magic-byte file typing
+│   │   │   ├── pdf.py               PDF text layer
+│   │   │   ├── image.py             image cleanup (Otsu, deskew)
+│   │   │   ├── ocr.py               Tesseract
+│   │   │   ├── spreadsheet.py       XLSX/XLS/CSV
+│   │   │   └── types.py
+│   │   └── extraction/              text → structured invoice
+│   │       ├── rules.py             rule-based extraction
+│   │       ├── llm.py               Gemini / OpenAI-compatible / Anthropic / Ollama
+│   │       ├── service.py           hybrid (rules first, LLM for the rest)
+│   │       ├── normalize.py
+│   │       └── schema.py
+│   ├── tests/                       test_pipelines, test_extraction_validation,
+│   │                                test_api_integration, test_llm_settings
+│   ├── tools/                       quantize_bge_onnx.py, reembed.py
+│   ├── schema.sql                   database schema
+│   ├── Dockerfile
+│   └── requirements*.txt
+│
+├── frontend/                        Next.js 14 · React · TypeScript
+│   ├── app/
+│   │   ├── page.tsx                 home / upload / list
+│   │   ├── documents/[id]/page.tsx  document detail
+│   │   ├── search/page.tsx          keyword + semantic search
+│   │   ├── settings/page.tsx        LLM provider settings
+│   │   ├── api/proxy/[...path]/     server-side proxy (adds API key)
+│   │   └── layout.tsx · globals.css · icon.svg
+│   ├── components/                  Nav, Logo, Uploader, PageViewer, PreviewModal, FileIcon
+│   ├── lib/                         api.ts, format.ts
+│   └── Dockerfile
+│
+├── scripts/                         dataset, evaluation, benchmarks
+│   ├── generate_dataset.py  evaluate.py  large_run.py  make_large_pdf.py
+│   └── embedding_benchmark.py  embedding_parity.py  quantize_bge.py
+│
+├── docs/                            EVALUATION.md, AI_DISCLOSURE.md, WALKTHROUGH.md,
+│                                    logo.svg, raw result JSON
+├── docker-compose.yml               db · redis · api · worker · frontend
+├── .env.example
+└── README.md · PLAN.md
 ```

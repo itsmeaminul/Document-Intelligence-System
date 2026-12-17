@@ -19,7 +19,7 @@ errors, unbounded LLM calls on a 1000-page document).
 ## AI used inside the product
 | Component | Model | What it does |
 |---|---|---|
-| Field extraction fallback | Gemini (`gemini-3.5-flash-lite`, configurable; Ollama supported) | Fills fields the rules extractor could not find. Output is schema-constrained and every value must occur in the source text. |
+| Field extraction fallback | Gemini (`gemini-3.5-flash-lite`, default); also OpenAI-compatible endpoints, Claude and Ollama, selectable in the Settings page | Fills fields the rules extractor could not find. Output is schema-constrained and every value must occur in the source text. |
 | Embeddings / semantic search | BAAI/bge-m3 (ONNX, runs locally) | Vector search over extracted text, English and Bangla. |
 | OCR | Tesseract (not an LLM) | Text from scans and images. |
 
