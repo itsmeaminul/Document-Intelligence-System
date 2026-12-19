@@ -1,0 +1,36 @@
+Inv #,Invoice Date,Vendor,Customer,Ccy,Item,Quantity,Rate,Line Total,Net,VAT,Grand Total
+INV-2025-00003,2025-04-30,Allen-Mendez,Mitchell Inc,GBP,Maintenance fee,5,789.44,3947.2,19661.98,2949.3,22611.28
+INV-2025-00003,2025-04-30,Allen-Mendez,Mitchell Inc,GBP,Cloud hosting,10,27.14,271.4,19661.98,2949.3,22611.28
+INV-2025-00003,2025-04-30,Allen-Mendez,Mitchell Inc,GBP,USB-C cable,12,417.66,5011.92,19661.98,2949.3,22611.28
+INV-2025-00003,2025-04-30,Allen-Mendez,Mitchell Inc,GBP,Keyboard,13,802.42,10431.46,19661.98,2949.3,22611.28
+INV-2025-00006,2026-04-09,"Little, Sharp and Davis","Carter, Ellis and Walter",BDT,Monitor,17,691.2,11750.4,31023.53,3102.35,34125.88
+INV-2025-00006,2026-04-09,"Little, Sharp and Davis","Carter, Ellis and Walter",BDT,Laptop stand,14,504.27,7059.78,31023.53,3102.35,34125.88
+INV-2025-00006,2026-04-09,"Little, Sharp and Davis","Carter, Ellis and Walter",BDT,USB-C cable,10,288.41,2884.1,31023.53,3102.35,34125.88
+INV-2025-00006,2026-04-09,"Little, Sharp and Davis","Carter, Ellis and Walter",BDT,Keyboard,15,621.95,9329.25,31023.53,3102.35,34125.88
+INV-2025-00009,2025-03-28,Sanders-Warren,Elliott-Hendrix,USD,Cloud hosting,9,603.29,5429.61,23452.24,2345.22,25797.46
+INV-2025-00009,2025-03-28,Sanders-Warren,Elliott-Hendrix,USD,Maintenance fee,5,9.59,47.95,23452.24,2345.22,25797.46
+INV-2025-00009,2025-03-28,Sanders-Warren,Elliott-Hendrix,USD,Monitor,19,693.73,13180.87,23452.24,2345.22,25797.46
+INV-2025-00009,2025-03-28,Sanders-Warren,Elliott-Hendrix,USD,Monitor,5,493.49,2467.45,23452.24,2345.22,25797.46
+INV-2025-00009,2025-03-28,Sanders-Warren,Elliott-Hendrix,USD,Maintenance fee,19,122.44,2326.36,23452.24,2345.22,25797.46
+INV-2025-00012,2025-01-21,Sims Group,"Harrison, Noble and Archer",BDT,Printer toner,11,415.64,4572.04,23046.16,3456.92,26503.08
+INV-2025-00012,2025-01-21,Sims Group,"Harrison, Noble and Archer",BDT,Laptop stand,3,494.88,1484.64,23046.16,3456.92,26503.08
+INV-2025-00012,2025-01-21,Sims Group,"Harrison, Noble and Archer",BDT,Consulting hour,7,584.27,4089.89,23046.16,3456.92,26503.08
+INV-2025-00012,2025-01-21,Sims Group,"Harrison, Noble and Archer",BDT,Laptop stand,2,585.17,1170.34,23046.16,3456.92,26503.08
+INV-2025-00012,2025-01-21,Sims Group,"Harrison, Noble and Archer",BDT,Printer toner,15,781.95,11729.25,23046.16,3456.92,26503.08
+INV-2025-00015,2025-01-28,"Yu, Lara and Mcintosh",Dorsey-Green,USD,Software licence,15,582.88,8743.2,8743.2,437.16,9180.36
+INV-2025-00018,2025-04-07,"Moran, Rivers and Green",Coffey Ltd,EUR,Office chair,4,458.43,1833.72,30893.68,0.0,30893.68
+INV-2025-00018,2025-04-07,"Moran, Rivers and Green",Coffey Ltd,EUR,Office chair,19,754.47,14334.93,30893.68,0.0,30893.68
+INV-2025-00018,2025-04-07,"Moran, Rivers and Green",Coffey Ltd,EUR,Office chair,11,149.44,1643.84,30893.68,0.0,30893.68
+INV-2025-00018,2025-04-07,"Moran, Rivers and Green",Coffey Ltd,EUR,Office chair,3,17.41,52.23,30893.68,0.0,30893.68
+INV-2025-00018,2025-04-07,"Moran, Rivers and Green",Coffey Ltd,EUR,Laptop stand,14,869.06,12166.84,30893.68,0.0,30893.68
+INV-2025-00018,2025-04-07,"Moran, Rivers and Green",Coffey Ltd,EUR,Office chair,4,215.53,862.12,30893.68,0.0,30893.68
+INV-2025-00021,2025-01-30,"Randolph, Miller and Leon",Martinez Inc,USD,Maintenance fee,5,472.71,2363.55,2363.55,236.36,2599.91
+INV-2025-00024,2026-01-04,"Anderson, George and Schwartz",Miller-Barnett,BDT,Consulting hour,8,612.83,4902.64,4902.64,735.4,5638.04
+INV-2025-00027,2025-07-14,Williams LLC,"Gomez, Hammond and Johnson",USD,Keyboard,13,487.39,6336.07,17389.96,0.0,17389.96
+INV-2025-00027,2025-07-14,Williams LLC,"Gomez, Hammond and Johnson",USD,USB-C cable,6,868.82,5212.92,17389.96,0.0,17389.96
+INV-2025-00027,2025-07-14,Williams LLC,"Gomez, Hammond and Johnson",USD,Software licence,3,131.99,395.97,17389.96,0.0,17389.96
+INV-2025-00027,2025-07-14,Williams LLC,"Gomez, Hammond and Johnson",USD,Office chair,11,495.0,5445.0,17389.96,0.0,17389.96
+INV-2025-00030,2025-08-20,George-Gregory,Kelley Inc,BDT,Printer toner,4,502.26,2009.04,17559.5,1755.95,19315.45
+INV-2025-00030,2025-08-20,George-Gregory,Kelley Inc,BDT,Monitor,12,616.76,7401.12,17559.5,1755.95,19315.45
+INV-2025-00030,2025-08-20,George-Gregory,Kelley Inc,BDT,USB-C cable,19,313.88,5963.72,17559.5,1755.95,19315.45
+INV-2025-00030,2025-08-20,George-Gregory,Kelley Inc,BDT,Office chair,3,728.54,2185.62,17559.5,1755.95,19315.45

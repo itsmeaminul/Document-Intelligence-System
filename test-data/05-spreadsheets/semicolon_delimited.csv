@@ -1,0 +1,5 @@
+Invoice Number;Date;Supplier;Customer;Currency;Description;Qty;Unit Price;Amount;Subtotal;Tax;Total
+TD-2025-00027;2025-07-26;Morales, Marks and Fry;Velez-Hatfield;BDT;USB-C cable;4;540.14;2160.56;17172.78;2575.92;19748.7
+TD-2025-00027;2025-07-26;Morales, Marks and Fry;Velez-Hatfield;BDT;Keyboard;9;32.0;288.0;17172.78;2575.92;19748.7
+TD-2025-00027;2025-07-26;Morales, Marks and Fry;Velez-Hatfield;BDT;Office chair;13;877.54;11408.02;17172.78;2575.92;19748.7
+TD-2025-00027;2025-07-26;Morales, Marks and Fry;Velez-Hatfield;BDT;Keyboard;10;331.62;3316.2;17172.78;2575.92;19748.7

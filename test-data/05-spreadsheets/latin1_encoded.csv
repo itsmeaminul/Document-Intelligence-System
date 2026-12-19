@@ -1,0 +1,7 @@
+Invoice Number,Date,Supplier,Customer,Currency,Description,Qty,Unit Price,Amount,Subtotal,Tax,Total
+TD-2025-00028,2025-12-22,Müller & Søn GmbH,Garcia-Holmes,BDT,Laptop stand,4,745.38,2981.52,24856.47,1242.82,26099.29
+TD-2025-00028,2025-12-22,Müller & Søn GmbH,Garcia-Holmes,BDT,Laptop stand,13,602.57,7833.41,24856.47,1242.82,26099.29
+TD-2025-00028,2025-12-22,Müller & Søn GmbH,Garcia-Holmes,BDT,Laptop stand,3,645.59,1936.77,24856.47,1242.82,26099.29
+TD-2025-00028,2025-12-22,Müller & Søn GmbH,Garcia-Holmes,BDT,Cloud hosting,16,634.67,10154.72,24856.47,1242.82,26099.29
+TD-2025-00028,2025-12-22,Müller & Søn GmbH,Garcia-Holmes,BDT,Software licence,8,158.41,1267.28,24856.47,1242.82,26099.29
+TD-2025-00028,2025-12-22,Müller & Søn GmbH,Garcia-Holmes,BDT,Laptop stand,3,227.59,682.77,24856.47,1242.82,26099.29

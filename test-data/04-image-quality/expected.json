@@ -1,0 +1,272 @@
+{
+  "about": "The same invoice content (own invoice number per file) at different image qualities, rotations and resolutions (compare results).",
+  "files": {
+    "same_invoice_clean.png": {
+      "status": "completed",
+      "truth": {
+        "invoice_number": "IMG-CLEAN",
+        "invoice_date": "2025-04-09",
+        "supplier_name": "Carroll, Ramos and Taylor",
+        "customer_name": "Garcia-Rodriguez",
+        "subtotal": 21751.57,
+        "tax": 2175.16,
+        "total": 23926.73,
+        "currency": "EUR",
+        "line_items": [
+          {
+            "description": "Maintenance fee",
+            "quantity": 11,
+            "unit_price": 869.05,
+            "amount": 9559.55
+          },
+          {
+            "description": "Monitor",
+            "quantity": 9,
+            "unit_price": 173.14,
+            "amount": 1558.26
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 16,
+            "unit_price": 664.61,
+            "amount": 10633.76
+          }
+        ]
+      }
+    },
+    "same_invoice_medium.png": {
+      "status": "completed",
+      "truth": {
+        "invoice_number": "IMG-MEDIUM",
+        "invoice_date": "2025-04-09",
+        "supplier_name": "Carroll, Ramos and Taylor",
+        "customer_name": "Garcia-Rodriguez",
+        "subtotal": 21751.57,
+        "tax": 2175.16,
+        "total": 23926.73,
+        "currency": "EUR",
+        "line_items": [
+          {
+            "description": "Maintenance fee",
+            "quantity": 11,
+            "unit_price": 869.05,
+            "amount": 9559.55
+          },
+          {
+            "description": "Monitor",
+            "quantity": 9,
+            "unit_price": 173.14,
+            "amount": 1558.26
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 16,
+            "unit_price": 664.61,
+            "amount": 10633.76
+          }
+        ]
+      }
+    },
+    "same_invoice_poor.png": {
+      "status": "completed or needs_review",
+      "truth": {
+        "invoice_number": "IMG-POOR",
+        "invoice_date": "2025-04-09",
+        "supplier_name": "Carroll, Ramos and Taylor",
+        "customer_name": "Garcia-Rodriguez",
+        "subtotal": 21751.57,
+        "tax": 2175.16,
+        "total": 23926.73,
+        "currency": "EUR",
+        "line_items": [
+          {
+            "description": "Maintenance fee",
+            "quantity": 11,
+            "unit_price": 869.05,
+            "amount": 9559.55
+          },
+          {
+            "description": "Monitor",
+            "quantity": 9,
+            "unit_price": 173.14,
+            "amount": 1558.26
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 16,
+            "unit_price": 664.61,
+            "amount": 10633.76
+          }
+        ]
+      }
+    },
+    "rotated_8deg.png": {
+      "status": "completed",
+      "truth": {
+        "invoice_number": "IMG-ROT8",
+        "invoice_date": "2025-04-09",
+        "supplier_name": "Carroll, Ramos and Taylor",
+        "customer_name": "Garcia-Rodriguez",
+        "subtotal": 21751.57,
+        "tax": 2175.16,
+        "total": 23926.73,
+        "currency": "EUR",
+        "line_items": [
+          {
+            "description": "Maintenance fee",
+            "quantity": 11,
+            "unit_price": 869.05,
+            "amount": 9559.55
+          },
+          {
+            "description": "Monitor",
+            "quantity": 9,
+            "unit_price": 173.14,
+            "amount": 1558.26
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 16,
+            "unit_price": 664.61,
+            "amount": 10633.76
+          }
+        ]
+      }
+    },
+    "rotated_15deg.png": {
+      "status": "likely needs_review / poor text (deskew covers up to 10°)",
+      "truth": {
+        "invoice_number": "IMG-ROT15",
+        "invoice_date": "2025-04-09",
+        "supplier_name": "Carroll, Ramos and Taylor",
+        "customer_name": "Garcia-Rodriguez",
+        "subtotal": 21751.57,
+        "tax": 2175.16,
+        "total": 23926.73,
+        "currency": "EUR",
+        "line_items": [
+          {
+            "description": "Maintenance fee",
+            "quantity": 11,
+            "unit_price": 869.05,
+            "amount": 9559.55
+          },
+          {
+            "description": "Monitor",
+            "quantity": 9,
+            "unit_price": 173.14,
+            "amount": 1558.26
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 16,
+            "unit_price": 664.61,
+            "amount": 10633.76
+          }
+        ]
+      },
+      "note": "beyond the 10° deskew range: poor text, needs_review"
+    },
+    "low_resolution.jpg": {
+      "status": "completed or needs_review",
+      "note": "small + heavy JPEG; tests upscaling",
+      "truth": {
+        "invoice_number": "IMG-LOWRES",
+        "invoice_date": "2025-04-09",
+        "supplier_name": "Carroll, Ramos and Taylor",
+        "customer_name": "Garcia-Rodriguez",
+        "subtotal": 21751.57,
+        "tax": 2175.16,
+        "total": 23926.73,
+        "currency": "EUR",
+        "line_items": [
+          {
+            "description": "Maintenance fee",
+            "quantity": 11,
+            "unit_price": 869.05,
+            "amount": 9559.55
+          },
+          {
+            "description": "Monitor",
+            "quantity": 9,
+            "unit_price": 173.14,
+            "amount": 1558.26
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 16,
+            "unit_price": 664.61,
+            "amount": 10633.76
+          }
+        ]
+      }
+    },
+    "grayscale_photo.jpg": {
+      "status": "completed",
+      "truth": {
+        "invoice_number": "IMG-GRAY",
+        "invoice_date": "2025-04-09",
+        "supplier_name": "Carroll, Ramos and Taylor",
+        "customer_name": "Garcia-Rodriguez",
+        "subtotal": 21751.57,
+        "tax": 2175.16,
+        "total": 23926.73,
+        "currency": "EUR",
+        "line_items": [
+          {
+            "description": "Maintenance fee",
+            "quantity": 11,
+            "unit_price": 869.05,
+            "amount": 9559.55
+          },
+          {
+            "description": "Monitor",
+            "quantity": 9,
+            "unit_price": 173.14,
+            "amount": 1558.26
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 16,
+            "unit_price": 664.61,
+            "amount": 10633.76
+          }
+        ]
+      }
+    },
+    "poor_scan.pdf": {
+      "status": "completed or needs_review",
+      "note": "low OCR confidence warning expected",
+      "truth": {
+        "invoice_number": "IMG-POORPDF",
+        "invoice_date": "2025-04-09",
+        "supplier_name": "Carroll, Ramos and Taylor",
+        "customer_name": "Garcia-Rodriguez",
+        "subtotal": 21751.57,
+        "tax": 2175.16,
+        "total": 23926.73,
+        "currency": "EUR",
+        "line_items": [
+          {
+            "description": "Maintenance fee",
+            "quantity": 11,
+            "unit_price": 869.05,
+            "amount": 9559.55
+          },
+          {
+            "description": "Monitor",
+            "quantity": 9,
+            "unit_price": 173.14,
+            "amount": 1558.26
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 16,
+            "unit_price": 664.61,
+            "amount": 10633.76
+          }
+        ]
+      }
+    }
+  }
+}

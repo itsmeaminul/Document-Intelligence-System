@@ -1,0 +1,113 @@
+{
+  "about": "Same kind of invoice in the four supported layouts (labels, date and money formats differ).",
+  "files": {
+    "layout0_invoice-no_iso-date.pdf": {
+      "status": "completed (layout 2/3 may use the LLM for supplier/total)",
+      "truth": {
+        "invoice_number": "TD-2025-00001",
+        "invoice_date": "2025-01-25",
+        "supplier_name": "Anderson-Jensen",
+        "customer_name": "Morris-Lopez",
+        "subtotal": 3320.37,
+        "tax": 498.06,
+        "total": 3818.43,
+        "currency": "BDT",
+        "line_items": [
+          {
+            "description": "Software licence",
+            "quantity": 1,
+            "unit_price": 556.84,
+            "amount": 556.84
+          },
+          {
+            "description": "Keyboard",
+            "quantity": 11,
+            "unit_price": 251.23,
+            "amount": 2763.53
+          }
+        ]
+      }
+    },
+    "layout1_invoice-hash_symbol-money.pdf": {
+      "status": "completed (layout 2/3 may use the LLM for supplier/total)",
+      "truth": {
+        "invoice_number": "TD-2025-00002",
+        "invoice_date": "2025-07-04",
+        "supplier_name": "Johnson-Harrison",
+        "customer_name": "Berry Ltd",
+        "subtotal": 2709.26,
+        "tax": 135.46,
+        "total": 2844.72,
+        "currency": "BDT",
+        "line_items": [
+          {
+            "description": "Monitor",
+            "quantity": 5,
+            "unit_price": 518.54,
+            "amount": 2592.7
+          },
+          {
+            "description": "Keyboard",
+            "quantity": 4,
+            "unit_price": 29.14,
+            "amount": 116.56
+          }
+        ]
+      }
+    },
+    "layout2_currency-code-prefix_no-currency-line.pdf": {
+      "status": "completed (layout 2/3 may use the LLM for supplier/total)",
+      "truth": {
+        "invoice_number": "TD-2025-00003",
+        "invoice_date": "2026-04-02",
+        "supplier_name": "Wilson-Martinez",
+        "customer_name": "White Inc",
+        "subtotal": 3884.46,
+        "tax": 194.22,
+        "total": 4078.68,
+        "currency": "GBP",
+        "line_items": [
+          {
+            "description": "Maintenance fee",
+            "quantity": 6,
+            "unit_price": 647.41,
+            "amount": 3884.46
+          }
+        ]
+      }
+    },
+    "layout3_supplier-only-in-letterhead.pdf": {
+      "status": "completed (layout 2/3 may use the LLM for supplier/total)",
+      "truth": {
+        "invoice_number": "TD-2025-00004",
+        "invoice_date": "2025-06-21",
+        "supplier_name": "Robbins Ltd",
+        "customer_name": "Barnett, Hall and Griffin",
+        "subtotal": 12457.63,
+        "tax": 1245.76,
+        "total": 13703.39,
+        "currency": "USD",
+        "line_items": [
+          {
+            "description": "Consulting hour",
+            "quantity": 11,
+            "unit_price": 8.62,
+            "amount": 94.82
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 17,
+            "unit_price": 305.93,
+            "amount": 5200.81
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 20,
+            "unit_price": 358.1,
+            "amount": 7162.0
+          }
+        ]
+      }
+    }
+  }
+}

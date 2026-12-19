@@ -1,0 +1,72 @@
+{
+  "about": "Size and scale limits. Upload limit is MAX_UPLOAD_MB=50 (MiB). Run the 1000-page file with scripts/large_run.py or upload it in the UI; it takes about 5 minutes.",
+  "files": {
+    "near_limit_49MB_scan.tiff": {
+      "status": "completed (measured: ~1.1 s, all fields correct)",
+      "size_bytes": 51371054,
+      "size_MiB": 48.99,
+      "pixels": "3479x4922",
+      "truth": {
+        "invoice_number": "BIG-UNDER-0001",
+        "invoice_date": "2025-07-27",
+        "supplier_name": "Jones, Hughes and Pace",
+        "customer_name": "Harris-Hanna",
+        "subtotal": 9913.93,
+        "tax": 1487.09,
+        "total": 11401.02,
+        "currency": "USD",
+        "line_items": [
+          {
+            "description": "Maintenance fee",
+            "quantity": 13,
+            "unit_price": 762.61,
+            "amount": 9913.93
+          }
+        ]
+      }
+    },
+    "over_limit_51MB_scan.tiff": {
+      "status": "rejected at upload: per-file result accepted=false, error 'exceeds 50 MB' (the request itself returns 202 because uploads are per-file)",
+      "size_bytes": 53473790,
+      "size_MiB": 51.0,
+      "pixels": "3550x5021",
+      "truth": {
+        "invoice_number": "BIG-OVER-0001",
+        "invoice_date": "2025-10-23",
+        "supplier_name": "Vang-Douglas",
+        "customer_name": "Mitchell, Estes and Holloway",
+        "subtotal": 14816.04,
+        "tax": 740.8,
+        "total": 15556.84,
+        "currency": "GBP",
+        "line_items": [
+          {
+            "description": "USB-C cable",
+            "quantity": 10,
+            "unit_price": 661.56,
+            "amount": 6615.6
+          },
+          {
+            "description": "Office chair",
+            "quantity": 12,
+            "unit_price": 299.49,
+            "amount": 3593.88
+          },
+          {
+            "description": "Cloud hosting",
+            "quantity": 12,
+            "unit_price": 383.88,
+            "amount": 4606.56
+          }
+        ]
+      }
+    },
+    "large_1000_pages.pdf": {
+      "status": "completed (some invoices may be needs_review)",
+      "pages": 1000,
+      "invoices": 1000,
+      "size_MiB": 22.45,
+      "note": "900 digital + 100 scanned pages, one invoice per page. Ground truth in large_1000_pages.labels.json. Measured (docs/EVALUATION.md 4.1): 310 s with int8 embeddings, 1000/1000 invoices, 99.9 % field accuracy. If it was uploaded before, every invoice is also flagged duplicate_invoice (correct behaviour)."
+    }
+  }
+}

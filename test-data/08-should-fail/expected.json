@@ -1,0 +1,17 @@
+{
+  "about": "Broken, unsupported or malicious-looking files. None may crash the system; each must be rejected or fail with a clear reason (or, for the last one, be flagged).",
+  "files": {
+    "empty.pdf": "rejected at upload: empty file",
+    "truncated.pdf": "failed: cannot open PDF (damaged)",
+    "garbage.png": "failed: cannot decode image",
+    "empty.xlsx": "rejected at upload: empty file",
+    "password_protected.pdf": "failed: PDF is password protected (password: 1234)",
+    "fake_pdf_really_exe.pdf": "rejected at upload: magic bytes are not PDF (extension spoofing)",
+    "notes.txt": "rejected at upload: unsupported file type",
+    "letter.docx": "rejected at upload: unsupported file type (Word)",
+    "blank_page.pdf": "failed: no text could be extracted",
+    "blank_white.png": "failed: OCR found no text in image",
+    "header_only.csv": "failed: spreadsheet contains no data",
+    "not_an_invoice.pdf": "needs_review: text is read but no invoice fields (missing_field / no line items)"
+  }
+}

@@ -1,0 +1,2762 @@
+{
+  "inv_001_pdf_digital.pdf": [
+    {
+      "invoice_number": "INV-2025-00001",
+      "invoice_date": "2026-08-24",
+      "supplier_name": "Flores PLC",
+      "customer_name": "Heath, Garcia and Walker",
+      "subtotal": 27872.55,
+      "tax": 4180.88,
+      "total": 32053.43,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "USB-C cable",
+          "quantity": 17,
+          "unit_price": 856.45,
+          "amount": 14559.65
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 8,
+          "unit_price": 805.85,
+          "amount": 6446.8
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 18,
+          "unit_price": 381.45,
+          "amount": 6866.1
+        }
+      ],
+      "_template": 1
+    }
+  ],
+  "inv_002_pdf_scan_clean.pdf": [
+    {
+      "invoice_number": "INV-2025-00002",
+      "invoice_date": "2025-12-15",
+      "supplier_name": "Howell, Fisher and Armstrong",
+      "customer_name": "Frank, Henry and Mejia",
+      "subtotal": 24946.39,
+      "tax": 0.0,
+      "total": 24946.39,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "USB-C cable",
+          "quantity": 3,
+          "unit_price": 104.11,
+          "amount": 312.33
+        },
+        {
+          "description": "Monitor",
+          "quantity": 15,
+          "unit_price": 15.28,
+          "amount": 229.2
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 193.15,
+          "amount": 2124.65
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 12,
+          "unit_price": 882.02,
+          "amount": 10584.24
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 899.69,
+          "amount": 11695.97
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_003_png_medium.png": [
+    {
+      "invoice_number": "INV-2025-00003",
+      "invoice_date": "2025-04-30",
+      "supplier_name": "Allen-Mendez",
+      "customer_name": "Mitchell Inc",
+      "subtotal": 19661.98,
+      "tax": 2949.3,
+      "total": 22611.28,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 789.44,
+          "amount": 3947.2
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 10,
+          "unit_price": 27.14,
+          "amount": 271.4
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 12,
+          "unit_price": 417.66,
+          "amount": 5011.92
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 802.42,
+          "amount": 10431.46
+        }
+      ],
+      "_template": 3
+    }
+  ],
+  "inv_004_jpg_medium.jpg": [
+    {
+      "invoice_number": "INV-2025-00004",
+      "invoice_date": "2026-03-16",
+      "supplier_name": "Smith-Macdonald",
+      "customer_name": "Shelton-Clark",
+      "subtotal": 29458.15,
+      "tax": 0.0,
+      "total": 29458.15,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Monitor",
+          "quantity": 19,
+          "unit_price": 833.98,
+          "amount": 15845.62
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 17,
+          "unit_price": 468.6,
+          "amount": 7966.2
+        },
+        {
+          "description": "Consulting hour",
+          "quantity": 19,
+          "unit_price": 205.95,
+          "amount": 3913.05
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 2,
+          "unit_price": 866.64,
+          "amount": 1733.28
+        }
+      ],
+      "_template": 1
+    }
+  ],
+  "inv_005_tiff_medium.tiff": [
+    {
+      "invoice_number": "INV-2025-00005",
+      "invoice_date": "2026-06-20",
+      "supplier_name": "Bailey-Duarte",
+      "customer_name": "Trujillo-Key",
+      "subtotal": 40904.93,
+      "tax": 6135.74,
+      "total": 47040.67,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Keyboard",
+          "quantity": 15,
+          "unit_price": 608.5,
+          "amount": 9127.5
+        },
+        {
+          "description": "Office chair",
+          "quantity": 9,
+          "unit_price": 506.02,
+          "amount": 4554.18
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 18,
+          "unit_price": 720.82,
+          "amount": 12974.76
+        },
+        {
+          "description": "Software licence",
+          "quantity": 16,
+          "unit_price": 725.38,
+          "amount": 11606.08
+        },
+        {
+          "description": "Office chair",
+          "quantity": 14,
+          "unit_price": 186.27,
+          "amount": 2607.78
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 1,
+          "unit_price": 34.63,
+          "amount": 34.63
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_006_pdf_digital.pdf": [
+    {
+      "invoice_number": "INV-2025-00006",
+      "invoice_date": "2026-04-09",
+      "supplier_name": "Little, Sharp and Davis",
+      "customer_name": "Carter, Ellis and Walter",
+      "subtotal": 31023.53,
+      "tax": 3102.35,
+      "total": 34125.88,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Monitor",
+          "quantity": 17,
+          "unit_price": 691.2,
+          "amount": 11750.4
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 504.27,
+          "amount": 7059.78
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 10,
+          "unit_price": 288.41,
+          "amount": 2884.1
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 15,
+          "unit_price": 621.95,
+          "amount": 9329.25
+        }
+      ],
+      "_template": 3
+    }
+  ],
+  "inv_007_pdf_scan_poor.pdf": [
+    {
+      "invoice_number": "INV-2025-00007",
+      "invoice_date": "2025-07-19",
+      "supplier_name": "Moran, Parker and Abbott",
+      "customer_name": "Cox-Henderson",
+      "subtotal": 7320.78,
+      "tax": 0.0,
+      "total": 7320.78,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Cloud hosting",
+          "quantity": 9,
+          "unit_price": 813.42,
+          "amount": 7320.78
+        }
+      ],
+      "_template": 3
+    }
+  ],
+  "inv_008_png_clean.png": [
+    {
+      "invoice_number": "INV-2025-00008",
+      "invoice_date": "2025-07-23",
+      "supplier_name": "Macdonald-Spencer",
+      "customer_name": "Coleman PLC",
+      "subtotal": 408.85,
+      "tax": 0.0,
+      "total": 408.85,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Keyboard",
+          "quantity": 1,
+          "unit_price": 408.85,
+          "amount": 408.85
+        }
+      ],
+      "_template": 0
+    }
+  ],
+  "inv_009_jpg_medium.jpg": [
+    {
+      "invoice_number": "INV-2025-00009",
+      "invoice_date": "2025-03-28",
+      "supplier_name": "Sanders-Warren",
+      "customer_name": "Elliott-Hendrix",
+      "subtotal": 23452.24,
+      "tax": 2345.22,
+      "total": 25797.46,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Cloud hosting",
+          "quantity": 9,
+          "unit_price": 603.29,
+          "amount": 5429.61
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 9.59,
+          "amount": 47.95
+        },
+        {
+          "description": "Monitor",
+          "quantity": 19,
+          "unit_price": 693.73,
+          "amount": 13180.87
+        },
+        {
+          "description": "Monitor",
+          "quantity": 5,
+          "unit_price": 493.49,
+          "amount": 2467.45
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 19,
+          "unit_price": 122.44,
+          "amount": 2326.36
+        }
+      ],
+      "_template": 1
+    }
+  ],
+  "inv_010_tiff_medium.tiff": [
+    {
+      "invoice_number": "INV-2025-00010",
+      "invoice_date": "2026-06-07",
+      "supplier_name": "Holmes, Johnson and Walker",
+      "customer_name": "Meyers Ltd",
+      "subtotal": 28436.93,
+      "tax": 0.0,
+      "total": 28436.93,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Consulting hour",
+          "quantity": 14,
+          "unit_price": 354.41,
+          "amount": 4961.74
+        },
+        {
+          "description": "Software licence",
+          "quantity": 17,
+          "unit_price": 727.18,
+          "amount": 12362.06
+        },
+        {
+          "description": "Software licence",
+          "quantity": 1,
+          "unit_price": 863.15,
+          "amount": 863.15
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 3,
+          "unit_price": 50.98,
+          "amount": 152.94
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 12,
+          "unit_price": 841.42,
+          "amount": 10097.04
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_011_pdf_digital.pdf": [
+    {
+      "invoice_number": "INV-2025-00011",
+      "invoice_date": "2025-06-07",
+      "supplier_name": "Eaton, Garcia and Dean",
+      "customer_name": "Thomas-Wilkerson",
+      "subtotal": 13666.56,
+      "tax": 683.33,
+      "total": 14349.89,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 16,
+          "unit_price": 854.16,
+          "amount": 13666.56
+        }
+      ],
+      "_template": 1
+    }
+  ],
+  "inv_012_pdf_scan_clean.pdf": [
+    {
+      "invoice_number": "INV-2025-00012",
+      "invoice_date": "2025-01-21",
+      "supplier_name": "Sims Group",
+      "customer_name": "Harrison, Noble and Archer",
+      "subtotal": 23046.16,
+      "tax": 3456.92,
+      "total": 26503.08,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 11,
+          "unit_price": 415.64,
+          "amount": 4572.04
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 3,
+          "unit_price": 494.88,
+          "amount": 1484.64
+        },
+        {
+          "description": "Consulting hour",
+          "quantity": 7,
+          "unit_price": 584.27,
+          "amount": 4089.89
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 2,
+          "unit_price": 585.17,
+          "amount": 1170.34
+        },
+        {
+          "description": "Printer toner",
+          "quantity": 15,
+          "unit_price": 781.95,
+          "amount": 11729.25
+        }
+      ],
+      "_template": 1
+    }
+  ],
+  "inv_013_png_clean.png": [
+    {
+      "invoice_number": "INV-2025-00013",
+      "invoice_date": "2025-11-09",
+      "supplier_name": "King, Morales and Bolton",
+      "customer_name": "Marsh, Shaw and Mendoza",
+      "subtotal": 8885.1,
+      "tax": 1332.77,
+      "total": 10217.87,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 6,
+          "unit_price": 354.02,
+          "amount": 2124.12
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 18,
+          "unit_price": 375.61,
+          "amount": 6760.98
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_014_jpg_clean.jpg": [
+    {
+      "invoice_number": "INV-2025-00014",
+      "invoice_date": "2025-04-07",
+      "supplier_name": "Hamilton-Phillips",
+      "customer_name": "Smith-Hernandez",
+      "subtotal": 18410.63,
+      "tax": 1841.06,
+      "total": 20251.69,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 15,
+          "unit_price": 450.35,
+          "amount": 6755.25
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 10,
+          "unit_price": 423.59,
+          "amount": 4235.9
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 17,
+          "unit_price": 436.44,
+          "amount": 7419.48
+        }
+      ],
+      "_template": 1
+    }
+  ],
+  "inv_015_tiff_medium.tiff": [
+    {
+      "invoice_number": "INV-2025-00015",
+      "invoice_date": "2025-01-28",
+      "supplier_name": "Yu, Lara and Mcintosh",
+      "customer_name": "Dorsey-Green",
+      "subtotal": 8743.2,
+      "tax": 437.16,
+      "total": 9180.36,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 15,
+          "unit_price": 582.88,
+          "amount": 8743.2
+        }
+      ],
+      "_template": 1
+    }
+  ],
+  "inv_016_pdf_digital.pdf": [
+    {
+      "invoice_number": "INV-2025-00016",
+      "invoice_date": "2026-08-07",
+      "supplier_name": "Owens-Wang",
+      "customer_name": "Morton-Grant",
+      "subtotal": 12916.6,
+      "tax": 645.83,
+      "total": 13562.43,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Keyboard",
+          "quantity": 20,
+          "unit_price": 645.83,
+          "amount": 12916.6
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_017_pdf_scan_poor.pdf": [
+    {
+      "invoice_number": "INV-2025-00017",
+      "invoice_date": "2025-04-19",
+      "supplier_name": "Guerra LLC",
+      "customer_name": "Rangel-Garcia",
+      "subtotal": 821.79,
+      "tax": 41.09,
+      "total": 862.88,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 9,
+          "unit_price": 91.31,
+          "amount": 821.79
+        }
+      ],
+      "_template": 0
+    }
+  ],
+  "inv_018_png_poor.png": [
+    {
+      "invoice_number": "INV-2025-00018",
+      "invoice_date": "2025-04-07",
+      "supplier_name": "Moran, Rivers and Green",
+      "customer_name": "Coffey Ltd",
+      "subtotal": 30893.68,
+      "tax": 0.0,
+      "total": 30893.68,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 458.43,
+          "amount": 1833.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 19,
+          "unit_price": 754.47,
+          "amount": 14334.93
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 149.44,
+          "amount": 1643.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 17.41,
+          "amount": 52.23
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 869.06,
+          "amount": 12166.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 215.53,
+          "amount": 862.12
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_019_jpg_clean.jpg": [
+    {
+      "invoice_number": "INV-2025-00019",
+      "invoice_date": "2026-03-24",
+      "supplier_name": "Bentley-Wong",
+      "customer_name": "Wood-Lee",
+      "subtotal": 24605.68,
+      "tax": 0.0,
+      "total": 24605.68,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 11,
+          "unit_price": 548.97,
+          "amount": 6038.67
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 15,
+          "unit_price": 386.38,
+          "amount": 5795.7
+        },
+        {
+          "description": "Office chair",
+          "quantity": 12,
+          "unit_price": 775.86,
+          "amount": 9310.32
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 13,
+          "unit_price": 266.23,
+          "amount": 3460.99
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_020_tiff_clean.tiff": [
+    {
+      "invoice_number": "INV-2025-00020",
+      "invoice_date": "2025-04-26",
+      "supplier_name": "Thomas-Hendricks",
+      "customer_name": "Smith PLC",
+      "subtotal": 22407.3,
+      "tax": 0.0,
+      "total": 22407.3,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 4,
+          "unit_price": 270.76,
+          "amount": 1083.04
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 11,
+          "unit_price": 529.12,
+          "amount": 5820.32
+        },
+        {
+          "description": "Printer toner",
+          "quantity": 18,
+          "unit_price": 861.33,
+          "amount": 15503.94
+        }
+      ],
+      "_template": 0
+    }
+  ],
+  "inv_021_pdf_digital.pdf": [
+    {
+      "invoice_number": "INV-2025-00021",
+      "invoice_date": "2025-01-30",
+      "supplier_name": "Randolph, Miller and Leon",
+      "customer_name": "Martinez Inc",
+      "subtotal": 2363.55,
+      "tax": 236.36,
+      "total": 2599.91,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 472.71,
+          "amount": 2363.55
+        }
+      ],
+      "_template": 1
+    }
+  ],
+  "inv_022_pdf_scan_clean.pdf": [
+    {
+      "invoice_number": "INV-2025-00022",
+      "invoice_date": "2025-08-22",
+      "supplier_name": "Huber, Barnett and Reid",
+      "customer_name": "Smith Ltd",
+      "subtotal": 17073.02,
+      "tax": 853.65,
+      "total": 17926.67,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 13,
+          "unit_price": 342.58,
+          "amount": 4453.54
+        },
+        {
+          "description": "Consulting hour",
+          "quantity": 8,
+          "unit_price": 698.54,
+          "amount": 5588.32
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 18,
+          "unit_price": 30.43,
+          "amount": 547.74
+        },
+        {
+          "description": "Office chair",
+          "quantity": 18,
+          "unit_price": 360.19,
+          "amount": 6483.42
+        }
+      ],
+      "_template": 0
+    }
+  ],
+  "inv_023_png_poor.png": [
+    {
+      "invoice_number": "INV-2025-00023",
+      "invoice_date": "2025-02-27",
+      "supplier_name": "Andrews, Howe and Valencia",
+      "customer_name": "Le, Taylor and Walker",
+      "subtotal": 16546.94,
+      "tax": 1654.69,
+      "total": 18201.63,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Cloud hosting",
+          "quantity": 16,
+          "unit_price": 379.0,
+          "amount": 6064.0
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 850.08,
+          "amount": 4250.4
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 3,
+          "unit_price": 756.4,
+          "amount": 2269.2
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 2,
+          "unit_price": 586.94,
+          "amount": 1173.88
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 9,
+          "unit_price": 309.94,
+          "amount": 2789.46
+        }
+      ],
+      "_template": 0
+    }
+  ],
+  "inv_024_jpg_clean.jpg": [
+    {
+      "invoice_number": "INV-2025-00024",
+      "invoice_date": "2026-01-04",
+      "supplier_name": "Anderson, George and Schwartz",
+      "customer_name": "Miller-Barnett",
+      "subtotal": 4902.64,
+      "tax": 735.4,
+      "total": 5638.04,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Consulting hour",
+          "quantity": 8,
+          "unit_price": 612.83,
+          "amount": 4902.64
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_025_tiff_clean.tiff": [
+    {
+      "invoice_number": "INV-2025-00025",
+      "invoice_date": "2025-07-12",
+      "supplier_name": "Logan PLC",
+      "customer_name": "Romero-Myers",
+      "subtotal": 17079.12,
+      "tax": 1707.91,
+      "total": 18787.03,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Monitor",
+          "quantity": 12,
+          "unit_price": 326.4,
+          "amount": 3916.8
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 18,
+          "unit_price": 731.24,
+          "amount": 13162.32
+        }
+      ],
+      "_template": 3
+    }
+  ],
+  "inv_026_pdf_digital.pdf": [
+    {
+      "invoice_number": "INV-2025-00026",
+      "invoice_date": "2026-07-01",
+      "supplier_name": "Meyer and Sons",
+      "customer_name": "Smith-Rodriguez",
+      "subtotal": 12865.7,
+      "tax": 0.0,
+      "total": 12865.7,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Keyboard",
+          "quantity": 1,
+          "unit_price": 855.65,
+          "amount": 855.65
+        },
+        {
+          "description": "Consulting hour",
+          "quantity": 14,
+          "unit_price": 716.85,
+          "amount": 10035.9
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 3,
+          "unit_price": 272.64,
+          "amount": 817.92
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 9,
+          "unit_price": 128.47,
+          "amount": 1156.23
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_027_pdf_scan_clean.pdf": [
+    {
+      "invoice_number": "INV-2025-00027",
+      "invoice_date": "2025-07-14",
+      "supplier_name": "Williams LLC",
+      "customer_name": "Gomez, Hammond and Johnson",
+      "subtotal": 17389.96,
+      "tax": 0.0,
+      "total": 17389.96,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 487.39,
+          "amount": 6336.07
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 6,
+          "unit_price": 868.82,
+          "amount": 5212.92
+        },
+        {
+          "description": "Software licence",
+          "quantity": 3,
+          "unit_price": 131.99,
+          "amount": 395.97
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 495.0,
+          "amount": 5445.0
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_028_png_poor.png": [
+    {
+      "invoice_number": "INV-2025-00028",
+      "invoice_date": "2025-11-19",
+      "supplier_name": "Alvarez, Vega and Cole",
+      "customer_name": "Jimenez Group",
+      "subtotal": 33782.13,
+      "tax": 1689.11,
+      "total": 35471.24,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 10,
+          "unit_price": 324.71,
+          "amount": 3247.1
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 7,
+          "unit_price": 878.63,
+          "amount": 6150.41
+        },
+        {
+          "description": "Software licence",
+          "quantity": 20,
+          "unit_price": 584.77,
+          "amount": 11695.4
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 12,
+          "unit_price": 731.85,
+          "amount": 8782.2
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 6,
+          "unit_price": 651.17,
+          "amount": 3907.02
+        }
+      ],
+      "_template": 1
+    }
+  ],
+  "inv_029_jpg_poor.jpg": [
+    {
+      "invoice_number": "INV-2025-00029",
+      "invoice_date": "2025-09-26",
+      "supplier_name": "Montgomery, Jackson and Garza",
+      "customer_name": "Hamilton LLC",
+      "subtotal": 8895.17,
+      "tax": 1334.28,
+      "total": 10229.45,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "USB-C cable",
+          "quantity": 1,
+          "unit_price": 758.51,
+          "amount": 758.51
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 12,
+          "unit_price": 275.87,
+          "amount": 3310.44
+        },
+        {
+          "description": "Printer toner",
+          "quantity": 5,
+          "unit_price": 541.55,
+          "amount": 2707.75
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 5,
+          "unit_price": 100.11,
+          "amount": 500.55
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 16,
+          "unit_price": 101.12,
+          "amount": 1617.92
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "inv_030_tiff_clean.tiff": [
+    {
+      "invoice_number": "INV-2025-00030",
+      "invoice_date": "2025-08-20",
+      "supplier_name": "George-Gregory",
+      "customer_name": "Kelley Inc",
+      "subtotal": 17559.5,
+      "tax": 1755.95,
+      "total": 19315.45,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 4,
+          "unit_price": 502.26,
+          "amount": 2009.04
+        },
+        {
+          "description": "Monitor",
+          "quantity": 12,
+          "unit_price": 616.76,
+          "amount": 7401.12
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 19,
+          "unit_price": 313.88,
+          "amount": 5963.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 728.54,
+          "amount": 2185.62
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "invoices_batch.xlsx": [
+    {
+      "invoice_number": "INV-2025-00003",
+      "invoice_date": "2025-04-30",
+      "supplier_name": "Allen-Mendez",
+      "customer_name": "Mitchell Inc",
+      "subtotal": 19661.98,
+      "tax": 2949.3,
+      "total": 22611.28,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 789.44,
+          "amount": 3947.2
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 10,
+          "unit_price": 27.14,
+          "amount": 271.4
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 12,
+          "unit_price": 417.66,
+          "amount": 5011.92
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 802.42,
+          "amount": 10431.46
+        }
+      ],
+      "_template": 3
+    },
+    {
+      "invoice_number": "INV-2025-00006",
+      "invoice_date": "2026-04-09",
+      "supplier_name": "Little, Sharp and Davis",
+      "customer_name": "Carter, Ellis and Walter",
+      "subtotal": 31023.53,
+      "tax": 3102.35,
+      "total": 34125.88,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Monitor",
+          "quantity": 17,
+          "unit_price": 691.2,
+          "amount": 11750.4
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 504.27,
+          "amount": 7059.78
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 10,
+          "unit_price": 288.41,
+          "amount": 2884.1
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 15,
+          "unit_price": 621.95,
+          "amount": 9329.25
+        }
+      ],
+      "_template": 3
+    },
+    {
+      "invoice_number": "INV-2025-00009",
+      "invoice_date": "2025-03-28",
+      "supplier_name": "Sanders-Warren",
+      "customer_name": "Elliott-Hendrix",
+      "subtotal": 23452.24,
+      "tax": 2345.22,
+      "total": 25797.46,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Cloud hosting",
+          "quantity": 9,
+          "unit_price": 603.29,
+          "amount": 5429.61
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 9.59,
+          "amount": 47.95
+        },
+        {
+          "description": "Monitor",
+          "quantity": 19,
+          "unit_price": 693.73,
+          "amount": 13180.87
+        },
+        {
+          "description": "Monitor",
+          "quantity": 5,
+          "unit_price": 493.49,
+          "amount": 2467.45
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 19,
+          "unit_price": 122.44,
+          "amount": 2326.36
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00012",
+      "invoice_date": "2025-01-21",
+      "supplier_name": "Sims Group",
+      "customer_name": "Harrison, Noble and Archer",
+      "subtotal": 23046.16,
+      "tax": 3456.92,
+      "total": 26503.08,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 11,
+          "unit_price": 415.64,
+          "amount": 4572.04
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 3,
+          "unit_price": 494.88,
+          "amount": 1484.64
+        },
+        {
+          "description": "Consulting hour",
+          "quantity": 7,
+          "unit_price": 584.27,
+          "amount": 4089.89
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 2,
+          "unit_price": 585.17,
+          "amount": 1170.34
+        },
+        {
+          "description": "Printer toner",
+          "quantity": 15,
+          "unit_price": 781.95,
+          "amount": 11729.25
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00015",
+      "invoice_date": "2025-01-28",
+      "supplier_name": "Yu, Lara and Mcintosh",
+      "customer_name": "Dorsey-Green",
+      "subtotal": 8743.2,
+      "tax": 437.16,
+      "total": 9180.36,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 15,
+          "unit_price": 582.88,
+          "amount": 8743.2
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00018",
+      "invoice_date": "2025-04-07",
+      "supplier_name": "Moran, Rivers and Green",
+      "customer_name": "Coffey Ltd",
+      "subtotal": 30893.68,
+      "tax": 0.0,
+      "total": 30893.68,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 458.43,
+          "amount": 1833.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 19,
+          "unit_price": 754.47,
+          "amount": 14334.93
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 149.44,
+          "amount": 1643.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 17.41,
+          "amount": 52.23
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 869.06,
+          "amount": 12166.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 215.53,
+          "amount": 862.12
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00021",
+      "invoice_date": "2025-01-30",
+      "supplier_name": "Randolph, Miller and Leon",
+      "customer_name": "Martinez Inc",
+      "subtotal": 2363.55,
+      "tax": 236.36,
+      "total": 2599.91,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 472.71,
+          "amount": 2363.55
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00024",
+      "invoice_date": "2026-01-04",
+      "supplier_name": "Anderson, George and Schwartz",
+      "customer_name": "Miller-Barnett",
+      "subtotal": 4902.64,
+      "tax": 735.4,
+      "total": 5638.04,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Consulting hour",
+          "quantity": 8,
+          "unit_price": 612.83,
+          "amount": 4902.64
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00027",
+      "invoice_date": "2025-07-14",
+      "supplier_name": "Williams LLC",
+      "customer_name": "Gomez, Hammond and Johnson",
+      "subtotal": 17389.96,
+      "tax": 0.0,
+      "total": 17389.96,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 487.39,
+          "amount": 6336.07
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 6,
+          "unit_price": 868.82,
+          "amount": 5212.92
+        },
+        {
+          "description": "Software licence",
+          "quantity": 3,
+          "unit_price": 131.99,
+          "amount": 395.97
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 495.0,
+          "amount": 5445.0
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00030",
+      "invoice_date": "2025-08-20",
+      "supplier_name": "George-Gregory",
+      "customer_name": "Kelley Inc",
+      "subtotal": 17559.5,
+      "tax": 1755.95,
+      "total": 19315.45,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 4,
+          "unit_price": 502.26,
+          "amount": 2009.04
+        },
+        {
+          "description": "Monitor",
+          "quantity": 12,
+          "unit_price": 616.76,
+          "amount": 7401.12
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 19,
+          "unit_price": 313.88,
+          "amount": 5963.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 728.54,
+          "amount": 2185.62
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "invoices_batch.csv": [
+    {
+      "invoice_number": "INV-2025-00003",
+      "invoice_date": "2025-04-30",
+      "supplier_name": "Allen-Mendez",
+      "customer_name": "Mitchell Inc",
+      "subtotal": 19661.98,
+      "tax": 2949.3,
+      "total": 22611.28,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 789.44,
+          "amount": 3947.2
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 10,
+          "unit_price": 27.14,
+          "amount": 271.4
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 12,
+          "unit_price": 417.66,
+          "amount": 5011.92
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 802.42,
+          "amount": 10431.46
+        }
+      ],
+      "_template": 3
+    },
+    {
+      "invoice_number": "INV-2025-00006",
+      "invoice_date": "2026-04-09",
+      "supplier_name": "Little, Sharp and Davis",
+      "customer_name": "Carter, Ellis and Walter",
+      "subtotal": 31023.53,
+      "tax": 3102.35,
+      "total": 34125.88,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Monitor",
+          "quantity": 17,
+          "unit_price": 691.2,
+          "amount": 11750.4
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 504.27,
+          "amount": 7059.78
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 10,
+          "unit_price": 288.41,
+          "amount": 2884.1
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 15,
+          "unit_price": 621.95,
+          "amount": 9329.25
+        }
+      ],
+      "_template": 3
+    },
+    {
+      "invoice_number": "INV-2025-00009",
+      "invoice_date": "2025-03-28",
+      "supplier_name": "Sanders-Warren",
+      "customer_name": "Elliott-Hendrix",
+      "subtotal": 23452.24,
+      "tax": 2345.22,
+      "total": 25797.46,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Cloud hosting",
+          "quantity": 9,
+          "unit_price": 603.29,
+          "amount": 5429.61
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 9.59,
+          "amount": 47.95
+        },
+        {
+          "description": "Monitor",
+          "quantity": 19,
+          "unit_price": 693.73,
+          "amount": 13180.87
+        },
+        {
+          "description": "Monitor",
+          "quantity": 5,
+          "unit_price": 493.49,
+          "amount": 2467.45
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 19,
+          "unit_price": 122.44,
+          "amount": 2326.36
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00012",
+      "invoice_date": "2025-01-21",
+      "supplier_name": "Sims Group",
+      "customer_name": "Harrison, Noble and Archer",
+      "subtotal": 23046.16,
+      "tax": 3456.92,
+      "total": 26503.08,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 11,
+          "unit_price": 415.64,
+          "amount": 4572.04
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 3,
+          "unit_price": 494.88,
+          "amount": 1484.64
+        },
+        {
+          "description": "Consulting hour",
+          "quantity": 7,
+          "unit_price": 584.27,
+          "amount": 4089.89
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 2,
+          "unit_price": 585.17,
+          "amount": 1170.34
+        },
+        {
+          "description": "Printer toner",
+          "quantity": 15,
+          "unit_price": 781.95,
+          "amount": 11729.25
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00015",
+      "invoice_date": "2025-01-28",
+      "supplier_name": "Yu, Lara and Mcintosh",
+      "customer_name": "Dorsey-Green",
+      "subtotal": 8743.2,
+      "tax": 437.16,
+      "total": 9180.36,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 15,
+          "unit_price": 582.88,
+          "amount": 8743.2
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00018",
+      "invoice_date": "2025-04-07",
+      "supplier_name": "Moran, Rivers and Green",
+      "customer_name": "Coffey Ltd",
+      "subtotal": 30893.68,
+      "tax": 0.0,
+      "total": 30893.68,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 458.43,
+          "amount": 1833.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 19,
+          "unit_price": 754.47,
+          "amount": 14334.93
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 149.44,
+          "amount": 1643.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 17.41,
+          "amount": 52.23
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 869.06,
+          "amount": 12166.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 215.53,
+          "amount": 862.12
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00021",
+      "invoice_date": "2025-01-30",
+      "supplier_name": "Randolph, Miller and Leon",
+      "customer_name": "Martinez Inc",
+      "subtotal": 2363.55,
+      "tax": 236.36,
+      "total": 2599.91,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 472.71,
+          "amount": 2363.55
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00024",
+      "invoice_date": "2026-01-04",
+      "supplier_name": "Anderson, George and Schwartz",
+      "customer_name": "Miller-Barnett",
+      "subtotal": 4902.64,
+      "tax": 735.4,
+      "total": 5638.04,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Consulting hour",
+          "quantity": 8,
+          "unit_price": 612.83,
+          "amount": 4902.64
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00027",
+      "invoice_date": "2025-07-14",
+      "supplier_name": "Williams LLC",
+      "customer_name": "Gomez, Hammond and Johnson",
+      "subtotal": 17389.96,
+      "tax": 0.0,
+      "total": 17389.96,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 487.39,
+          "amount": 6336.07
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 6,
+          "unit_price": 868.82,
+          "amount": 5212.92
+        },
+        {
+          "description": "Software licence",
+          "quantity": 3,
+          "unit_price": 131.99,
+          "amount": 395.97
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 495.0,
+          "amount": 5445.0
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00030",
+      "invoice_date": "2025-08-20",
+      "supplier_name": "George-Gregory",
+      "customer_name": "Kelley Inc",
+      "subtotal": 17559.5,
+      "tax": 1755.95,
+      "total": 19315.45,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 4,
+          "unit_price": 502.26,
+          "amount": 2009.04
+        },
+        {
+          "description": "Monitor",
+          "quantity": 12,
+          "unit_price": 616.76,
+          "amount": 7401.12
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 19,
+          "unit_price": 313.88,
+          "amount": 5963.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 728.54,
+          "amount": 2185.62
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "invoices_batch.xls": [
+    {
+      "invoice_number": "INV-2025-00003",
+      "invoice_date": "2025-04-30",
+      "supplier_name": "Allen-Mendez",
+      "customer_name": "Mitchell Inc",
+      "subtotal": 19661.98,
+      "tax": 2949.3,
+      "total": 22611.28,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 789.44,
+          "amount": 3947.2
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 10,
+          "unit_price": 27.14,
+          "amount": 271.4
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 12,
+          "unit_price": 417.66,
+          "amount": 5011.92
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 802.42,
+          "amount": 10431.46
+        }
+      ],
+      "_template": 3
+    },
+    {
+      "invoice_number": "INV-2025-00006",
+      "invoice_date": "2026-04-09",
+      "supplier_name": "Little, Sharp and Davis",
+      "customer_name": "Carter, Ellis and Walter",
+      "subtotal": 31023.53,
+      "tax": 3102.35,
+      "total": 34125.88,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Monitor",
+          "quantity": 17,
+          "unit_price": 691.2,
+          "amount": 11750.4
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 504.27,
+          "amount": 7059.78
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 10,
+          "unit_price": 288.41,
+          "amount": 2884.1
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 15,
+          "unit_price": 621.95,
+          "amount": 9329.25
+        }
+      ],
+      "_template": 3
+    },
+    {
+      "invoice_number": "INV-2025-00009",
+      "invoice_date": "2025-03-28",
+      "supplier_name": "Sanders-Warren",
+      "customer_name": "Elliott-Hendrix",
+      "subtotal": 23452.24,
+      "tax": 2345.22,
+      "total": 25797.46,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Cloud hosting",
+          "quantity": 9,
+          "unit_price": 603.29,
+          "amount": 5429.61
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 9.59,
+          "amount": 47.95
+        },
+        {
+          "description": "Monitor",
+          "quantity": 19,
+          "unit_price": 693.73,
+          "amount": 13180.87
+        },
+        {
+          "description": "Monitor",
+          "quantity": 5,
+          "unit_price": 493.49,
+          "amount": 2467.45
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 19,
+          "unit_price": 122.44,
+          "amount": 2326.36
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00012",
+      "invoice_date": "2025-01-21",
+      "supplier_name": "Sims Group",
+      "customer_name": "Harrison, Noble and Archer",
+      "subtotal": 23046.16,
+      "tax": 3456.92,
+      "total": 26503.08,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 11,
+          "unit_price": 415.64,
+          "amount": 4572.04
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 3,
+          "unit_price": 494.88,
+          "amount": 1484.64
+        },
+        {
+          "description": "Consulting hour",
+          "quantity": 7,
+          "unit_price": 584.27,
+          "amount": 4089.89
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 2,
+          "unit_price": 585.17,
+          "amount": 1170.34
+        },
+        {
+          "description": "Printer toner",
+          "quantity": 15,
+          "unit_price": 781.95,
+          "amount": 11729.25
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00015",
+      "invoice_date": "2025-01-28",
+      "supplier_name": "Yu, Lara and Mcintosh",
+      "customer_name": "Dorsey-Green",
+      "subtotal": 8743.2,
+      "tax": 437.16,
+      "total": 9180.36,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 15,
+          "unit_price": 582.88,
+          "amount": 8743.2
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00018",
+      "invoice_date": "2025-04-07",
+      "supplier_name": "Moran, Rivers and Green",
+      "customer_name": "Coffey Ltd",
+      "subtotal": 30893.68,
+      "tax": 0.0,
+      "total": 30893.68,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 458.43,
+          "amount": 1833.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 19,
+          "unit_price": 754.47,
+          "amount": 14334.93
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 149.44,
+          "amount": 1643.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 17.41,
+          "amount": 52.23
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 869.06,
+          "amount": 12166.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 215.53,
+          "amount": 862.12
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00021",
+      "invoice_date": "2025-01-30",
+      "supplier_name": "Randolph, Miller and Leon",
+      "customer_name": "Martinez Inc",
+      "subtotal": 2363.55,
+      "tax": 236.36,
+      "total": 2599.91,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 472.71,
+          "amount": 2363.55
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00024",
+      "invoice_date": "2026-01-04",
+      "supplier_name": "Anderson, George and Schwartz",
+      "customer_name": "Miller-Barnett",
+      "subtotal": 4902.64,
+      "tax": 735.4,
+      "total": 5638.04,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Consulting hour",
+          "quantity": 8,
+          "unit_price": 612.83,
+          "amount": 4902.64
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00027",
+      "invoice_date": "2025-07-14",
+      "supplier_name": "Williams LLC",
+      "customer_name": "Gomez, Hammond and Johnson",
+      "subtotal": 17389.96,
+      "tax": 0.0,
+      "total": 17389.96,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 487.39,
+          "amount": 6336.07
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 6,
+          "unit_price": 868.82,
+          "amount": 5212.92
+        },
+        {
+          "description": "Software licence",
+          "quantity": 3,
+          "unit_price": 131.99,
+          "amount": 395.97
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 495.0,
+          "amount": 5445.0
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00030",
+      "invoice_date": "2025-08-20",
+      "supplier_name": "George-Gregory",
+      "customer_name": "Kelley Inc",
+      "subtotal": 17559.5,
+      "tax": 1755.95,
+      "total": 19315.45,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 4,
+          "unit_price": 502.26,
+          "amount": 2009.04
+        },
+        {
+          "description": "Monitor",
+          "quantity": 12,
+          "unit_price": 616.76,
+          "amount": 7401.12
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 19,
+          "unit_price": 313.88,
+          "amount": 5963.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 728.54,
+          "amount": 2185.62
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "invoices_alt_headers.xlsx": [
+    {
+      "invoice_number": "INV-2025-00003",
+      "invoice_date": "2025-04-30",
+      "supplier_name": "Allen-Mendez",
+      "customer_name": "Mitchell Inc",
+      "subtotal": 19661.98,
+      "tax": 2949.3,
+      "total": 22611.28,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 789.44,
+          "amount": 3947.2
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 10,
+          "unit_price": 27.14,
+          "amount": 271.4
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 12,
+          "unit_price": 417.66,
+          "amount": 5011.92
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 802.42,
+          "amount": 10431.46
+        }
+      ],
+      "_template": 3
+    },
+    {
+      "invoice_number": "INV-2025-00006",
+      "invoice_date": "2026-04-09",
+      "supplier_name": "Little, Sharp and Davis",
+      "customer_name": "Carter, Ellis and Walter",
+      "subtotal": 31023.53,
+      "tax": 3102.35,
+      "total": 34125.88,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Monitor",
+          "quantity": 17,
+          "unit_price": 691.2,
+          "amount": 11750.4
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 504.27,
+          "amount": 7059.78
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 10,
+          "unit_price": 288.41,
+          "amount": 2884.1
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 15,
+          "unit_price": 621.95,
+          "amount": 9329.25
+        }
+      ],
+      "_template": 3
+    },
+    {
+      "invoice_number": "INV-2025-00009",
+      "invoice_date": "2025-03-28",
+      "supplier_name": "Sanders-Warren",
+      "customer_name": "Elliott-Hendrix",
+      "subtotal": 23452.24,
+      "tax": 2345.22,
+      "total": 25797.46,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Cloud hosting",
+          "quantity": 9,
+          "unit_price": 603.29,
+          "amount": 5429.61
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 9.59,
+          "amount": 47.95
+        },
+        {
+          "description": "Monitor",
+          "quantity": 19,
+          "unit_price": 693.73,
+          "amount": 13180.87
+        },
+        {
+          "description": "Monitor",
+          "quantity": 5,
+          "unit_price": 493.49,
+          "amount": 2467.45
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 19,
+          "unit_price": 122.44,
+          "amount": 2326.36
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00012",
+      "invoice_date": "2025-01-21",
+      "supplier_name": "Sims Group",
+      "customer_name": "Harrison, Noble and Archer",
+      "subtotal": 23046.16,
+      "tax": 3456.92,
+      "total": 26503.08,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 11,
+          "unit_price": 415.64,
+          "amount": 4572.04
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 3,
+          "unit_price": 494.88,
+          "amount": 1484.64
+        },
+        {
+          "description": "Consulting hour",
+          "quantity": 7,
+          "unit_price": 584.27,
+          "amount": 4089.89
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 2,
+          "unit_price": 585.17,
+          "amount": 1170.34
+        },
+        {
+          "description": "Printer toner",
+          "quantity": 15,
+          "unit_price": 781.95,
+          "amount": 11729.25
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00015",
+      "invoice_date": "2025-01-28",
+      "supplier_name": "Yu, Lara and Mcintosh",
+      "customer_name": "Dorsey-Green",
+      "subtotal": 8743.2,
+      "tax": 437.16,
+      "total": 9180.36,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 15,
+          "unit_price": 582.88,
+          "amount": 8743.2
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00018",
+      "invoice_date": "2025-04-07",
+      "supplier_name": "Moran, Rivers and Green",
+      "customer_name": "Coffey Ltd",
+      "subtotal": 30893.68,
+      "tax": 0.0,
+      "total": 30893.68,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 458.43,
+          "amount": 1833.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 19,
+          "unit_price": 754.47,
+          "amount": 14334.93
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 149.44,
+          "amount": 1643.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 17.41,
+          "amount": 52.23
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 869.06,
+          "amount": 12166.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 215.53,
+          "amount": 862.12
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00021",
+      "invoice_date": "2025-01-30",
+      "supplier_name": "Randolph, Miller and Leon",
+      "customer_name": "Martinez Inc",
+      "subtotal": 2363.55,
+      "tax": 236.36,
+      "total": 2599.91,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 472.71,
+          "amount": 2363.55
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00024",
+      "invoice_date": "2026-01-04",
+      "supplier_name": "Anderson, George and Schwartz",
+      "customer_name": "Miller-Barnett",
+      "subtotal": 4902.64,
+      "tax": 735.4,
+      "total": 5638.04,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Consulting hour",
+          "quantity": 8,
+          "unit_price": 612.83,
+          "amount": 4902.64
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00027",
+      "invoice_date": "2025-07-14",
+      "supplier_name": "Williams LLC",
+      "customer_name": "Gomez, Hammond and Johnson",
+      "subtotal": 17389.96,
+      "tax": 0.0,
+      "total": 17389.96,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 487.39,
+          "amount": 6336.07
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 6,
+          "unit_price": 868.82,
+          "amount": 5212.92
+        },
+        {
+          "description": "Software licence",
+          "quantity": 3,
+          "unit_price": 131.99,
+          "amount": 395.97
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 495.0,
+          "amount": 5445.0
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00030",
+      "invoice_date": "2025-08-20",
+      "supplier_name": "George-Gregory",
+      "customer_name": "Kelley Inc",
+      "subtotal": 17559.5,
+      "tax": 1755.95,
+      "total": 19315.45,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 4,
+          "unit_price": 502.26,
+          "amount": 2009.04
+        },
+        {
+          "description": "Monitor",
+          "quantity": 12,
+          "unit_price": 616.76,
+          "amount": 7401.12
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 19,
+          "unit_price": 313.88,
+          "amount": 5963.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 728.54,
+          "amount": 2185.62
+        }
+      ],
+      "_template": 2
+    }
+  ],
+  "invoices_alt_headers.csv": [
+    {
+      "invoice_number": "INV-2025-00003",
+      "invoice_date": "2025-04-30",
+      "supplier_name": "Allen-Mendez",
+      "customer_name": "Mitchell Inc",
+      "subtotal": 19661.98,
+      "tax": 2949.3,
+      "total": 22611.28,
+      "currency": "GBP",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 789.44,
+          "amount": 3947.2
+        },
+        {
+          "description": "Cloud hosting",
+          "quantity": 10,
+          "unit_price": 27.14,
+          "amount": 271.4
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 12,
+          "unit_price": 417.66,
+          "amount": 5011.92
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 802.42,
+          "amount": 10431.46
+        }
+      ],
+      "_template": 3
+    },
+    {
+      "invoice_number": "INV-2025-00006",
+      "invoice_date": "2026-04-09",
+      "supplier_name": "Little, Sharp and Davis",
+      "customer_name": "Carter, Ellis and Walter",
+      "subtotal": 31023.53,
+      "tax": 3102.35,
+      "total": 34125.88,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Monitor",
+          "quantity": 17,
+          "unit_price": 691.2,
+          "amount": 11750.4
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 504.27,
+          "amount": 7059.78
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 10,
+          "unit_price": 288.41,
+          "amount": 2884.1
+        },
+        {
+          "description": "Keyboard",
+          "quantity": 15,
+          "unit_price": 621.95,
+          "amount": 9329.25
+        }
+      ],
+      "_template": 3
+    },
+    {
+      "invoice_number": "INV-2025-00009",
+      "invoice_date": "2025-03-28",
+      "supplier_name": "Sanders-Warren",
+      "customer_name": "Elliott-Hendrix",
+      "subtotal": 23452.24,
+      "tax": 2345.22,
+      "total": 25797.46,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Cloud hosting",
+          "quantity": 9,
+          "unit_price": 603.29,
+          "amount": 5429.61
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 9.59,
+          "amount": 47.95
+        },
+        {
+          "description": "Monitor",
+          "quantity": 19,
+          "unit_price": 693.73,
+          "amount": 13180.87
+        },
+        {
+          "description": "Monitor",
+          "quantity": 5,
+          "unit_price": 493.49,
+          "amount": 2467.45
+        },
+        {
+          "description": "Maintenance fee",
+          "quantity": 19,
+          "unit_price": 122.44,
+          "amount": 2326.36
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00012",
+      "invoice_date": "2025-01-21",
+      "supplier_name": "Sims Group",
+      "customer_name": "Harrison, Noble and Archer",
+      "subtotal": 23046.16,
+      "tax": 3456.92,
+      "total": 26503.08,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 11,
+          "unit_price": 415.64,
+          "amount": 4572.04
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 3,
+          "unit_price": 494.88,
+          "amount": 1484.64
+        },
+        {
+          "description": "Consulting hour",
+          "quantity": 7,
+          "unit_price": 584.27,
+          "amount": 4089.89
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 2,
+          "unit_price": 585.17,
+          "amount": 1170.34
+        },
+        {
+          "description": "Printer toner",
+          "quantity": 15,
+          "unit_price": 781.95,
+          "amount": 11729.25
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00015",
+      "invoice_date": "2025-01-28",
+      "supplier_name": "Yu, Lara and Mcintosh",
+      "customer_name": "Dorsey-Green",
+      "subtotal": 8743.2,
+      "tax": 437.16,
+      "total": 9180.36,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Software licence",
+          "quantity": 15,
+          "unit_price": 582.88,
+          "amount": 8743.2
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00018",
+      "invoice_date": "2025-04-07",
+      "supplier_name": "Moran, Rivers and Green",
+      "customer_name": "Coffey Ltd",
+      "subtotal": 30893.68,
+      "tax": 0.0,
+      "total": 30893.68,
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 458.43,
+          "amount": 1833.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 19,
+          "unit_price": 754.47,
+          "amount": 14334.93
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 149.44,
+          "amount": 1643.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 17.41,
+          "amount": 52.23
+        },
+        {
+          "description": "Laptop stand",
+          "quantity": 14,
+          "unit_price": 869.06,
+          "amount": 12166.84
+        },
+        {
+          "description": "Office chair",
+          "quantity": 4,
+          "unit_price": 215.53,
+          "amount": 862.12
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00021",
+      "invoice_date": "2025-01-30",
+      "supplier_name": "Randolph, Miller and Leon",
+      "customer_name": "Martinez Inc",
+      "subtotal": 2363.55,
+      "tax": 236.36,
+      "total": 2599.91,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Maintenance fee",
+          "quantity": 5,
+          "unit_price": 472.71,
+          "amount": 2363.55
+        }
+      ],
+      "_template": 1
+    },
+    {
+      "invoice_number": "INV-2025-00024",
+      "invoice_date": "2026-01-04",
+      "supplier_name": "Anderson, George and Schwartz",
+      "customer_name": "Miller-Barnett",
+      "subtotal": 4902.64,
+      "tax": 735.4,
+      "total": 5638.04,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Consulting hour",
+          "quantity": 8,
+          "unit_price": 612.83,
+          "amount": 4902.64
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00027",
+      "invoice_date": "2025-07-14",
+      "supplier_name": "Williams LLC",
+      "customer_name": "Gomez, Hammond and Johnson",
+      "subtotal": 17389.96,
+      "tax": 0.0,
+      "total": 17389.96,
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Keyboard",
+          "quantity": 13,
+          "unit_price": 487.39,
+          "amount": 6336.07
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 6,
+          "unit_price": 868.82,
+          "amount": 5212.92
+        },
+        {
+          "description": "Software licence",
+          "quantity": 3,
+          "unit_price": 131.99,
+          "amount": 395.97
+        },
+        {
+          "description": "Office chair",
+          "quantity": 11,
+          "unit_price": 495.0,
+          "amount": 5445.0
+        }
+      ],
+      "_template": 2
+    },
+    {
+      "invoice_number": "INV-2025-00030",
+      "invoice_date": "2025-08-20",
+      "supplier_name": "George-Gregory",
+      "customer_name": "Kelley Inc",
+      "subtotal": 17559.5,
+      "tax": 1755.95,
+      "total": 19315.45,
+      "currency": "BDT",
+      "line_items": [
+        {
+          "description": "Printer toner",
+          "quantity": 4,
+          "unit_price": 502.26,
+          "amount": 2009.04
+        },
+        {
+          "description": "Monitor",
+          "quantity": 12,
+          "unit_price": 616.76,
+          "amount": 7401.12
+        },
+        {
+          "description": "USB-C cable",
+          "quantity": 19,
+          "unit_price": 313.88,
+          "amount": 5963.72
+        },
+        {
+          "description": "Office chair",
+          "quantity": 3,
+          "unit_price": 728.54,
+          "amount": 2185.62
+        }
+      ],
+      "_template": 2
+    }
+  ]
+}

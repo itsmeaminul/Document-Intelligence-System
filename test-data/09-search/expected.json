@@ -1,0 +1,93 @@
+{
+  "about": "Distinctive suppliers and items for trying keyword, typo, word-start, meaning and ID search.",
+  "files": {
+    "east_repair_brakes.pdf": {
+      "truth": {
+        "invoice_number": "SRCH-2025-00046",
+        "invoice_date": "2026-01-14",
+        "supplier_name": "East Repair Inc.",
+        "customer_name": "Lopez-Ramos",
+        "subtotal": 110.0,
+        "tax": 11.0,
+        "total": 121.0,
+        "currency": "USD",
+        "line_items": [
+          {
+            "description": "Brake cables",
+            "quantity": 4,
+            "unit_price": 12.5,
+            "amount": 50.0
+          },
+          {
+            "description": "Brake pads",
+            "quantity": 2,
+            "unit_price": 30.0,
+            "amount": 60.0
+          }
+        ]
+      }
+    },
+    "zylker_pc_builds.pdf": {
+      "truth": {
+        "invoice_number": "SRCH-2025-00047",
+        "invoice_date": "2026-03-28",
+        "supplier_name": "Zylker PC Builds",
+        "customer_name": "Grimes PLC",
+        "subtotal": 1620.0,
+        "tax": 162.0,
+        "total": 1782.0,
+        "currency": "USD",
+        "line_items": [
+          {
+            "description": "Gaming laptop",
+            "quantity": 1,
+            "unit_price": 1450.0,
+            "amount": 1450.0
+          },
+          {
+            "description": "Mechanical keyboard",
+            "quantity": 2,
+            "unit_price": 85.0,
+            "amount": 170.0
+          }
+        ]
+      }
+    },
+    "star_tech_office.pdf": {
+      "truth": {
+        "invoice_number": "SRCH-2025-00048",
+        "invoice_date": "2025-03-08",
+        "supplier_name": "Star Tech Ltd",
+        "customer_name": "Sheppard Inc",
+        "subtotal": 1540.0,
+        "tax": 154.0,
+        "total": 1694.0,
+        "currency": "USD",
+        "line_items": [
+          {
+            "description": "Office chair",
+            "quantity": 6,
+            "unit_price": 120.0,
+            "amount": 720.0
+          },
+          {
+            "description": "Standing desk",
+            "quantity": 2,
+            "unit_price": 410.0,
+            "amount": 820.0
+          }
+        ]
+      }
+    },
+    "try_these_queries": {
+      "Zylkar": "typo -> Zylker PC Builds (Similar spelling)",
+      "startech": "no space -> Star Tech Ltd",
+      "brak": "word start -> brake invoices",
+      "East Repiar": "typo -> East Repair Inc.",
+      "computer hardware": "meaning -> Zylker (laptop, keyboard)",
+      "furniture": "meaning -> Star Tech office chairs/desks",
+      "SRCH-": "invoice-number match",
+      "xyzzyqwerty": "nonsense -> no results"
+    }
+  }
+}

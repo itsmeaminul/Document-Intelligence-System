@@ -1,0 +1,332 @@
+{
+  "about": "Spreadsheet variants: multi-sheet, title rows, delimiters, encodings, header names, legacy XLS.",
+  "files": {
+    "multi_sheet_with_title_rows.xlsx": {
+      "status": "completed",
+      "invoices": 3,
+      "note": "2 sheets, title rows above the header",
+      "truth": [
+        {
+          "invoice_number": "TD-2025-00024",
+          "invoice_date": "2026-03-11",
+          "supplier_name": "Leach LLC",
+          "customer_name": "Ross, Casey and Strickland",
+          "subtotal": 27690.53,
+          "tax": 2769.05,
+          "total": 30459.58,
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Monitor",
+              "quantity": 1,
+              "unit_price": 407.02,
+              "amount": 407.02
+            },
+            {
+              "description": "Laptop stand",
+              "quantity": 4,
+              "unit_price": 869.21,
+              "amount": 3476.84
+            },
+            {
+              "description": "Cloud hosting",
+              "quantity": 20,
+              "unit_price": 315.25,
+              "amount": 6305.0
+            },
+            {
+              "description": "Laptop stand",
+              "quantity": 18,
+              "unit_price": 803.69,
+              "amount": 14466.42
+            },
+            {
+              "description": "Cloud hosting",
+              "quantity": 15,
+              "unit_price": 202.35,
+              "amount": 3035.25
+            }
+          ]
+        },
+        {
+          "invoice_number": "TD-2025-00025",
+          "invoice_date": "2025-06-21",
+          "supplier_name": "Carr-Keith",
+          "customer_name": "Hancock LLC",
+          "subtotal": 14786.79,
+          "tax": 0.0,
+          "total": 14786.79,
+          "currency": "EUR",
+          "line_items": [
+            {
+              "description": "Consulting hour",
+              "quantity": 4,
+              "unit_price": 555.81,
+              "amount": 2223.24
+            },
+            {
+              "description": "Monitor",
+              "quantity": 10,
+              "unit_price": 422.77,
+              "amount": 4227.7
+            },
+            {
+              "description": "Software licence",
+              "quantity": 11,
+              "unit_price": 657.7,
+              "amount": 7234.7
+            },
+            {
+              "description": "Office chair",
+              "quantity": 15,
+              "unit_price": 73.41,
+              "amount": 1101.15
+            }
+          ]
+        },
+        {
+          "invoice_number": "TD-2025-00026",
+          "invoice_date": "2025-10-10",
+          "supplier_name": "Smith Ltd",
+          "customer_name": "Williams-Mahoney",
+          "subtotal": 36369.43,
+          "tax": 5455.41,
+          "total": 41824.84,
+          "currency": "BDT",
+          "line_items": [
+            {
+              "description": "Office chair",
+              "quantity": 17,
+              "unit_price": 706.55,
+              "amount": 12011.35
+            },
+            {
+              "description": "Cloud hosting",
+              "quantity": 19,
+              "unit_price": 728.68,
+              "amount": 13844.92
+            },
+            {
+              "description": "Consulting hour",
+              "quantity": 20,
+              "unit_price": 102.28,
+              "amount": 2045.6
+            },
+            {
+              "description": "Printer toner",
+              "quantity": 12,
+              "unit_price": 705.63,
+              "amount": 8467.56
+            }
+          ]
+        }
+      ]
+    },
+    "semicolon_delimited.csv": {
+      "status": "completed",
+      "invoices": 1,
+      "truth": [
+        {
+          "invoice_number": "TD-2025-00027",
+          "invoice_date": "2025-07-26",
+          "supplier_name": "Morales, Marks and Fry",
+          "customer_name": "Velez-Hatfield",
+          "subtotal": 17172.78,
+          "tax": 2575.92,
+          "total": 19748.7,
+          "currency": "BDT",
+          "line_items": [
+            {
+              "description": "USB-C cable",
+              "quantity": 4,
+              "unit_price": 540.14,
+              "amount": 2160.56
+            },
+            {
+              "description": "Keyboard",
+              "quantity": 9,
+              "unit_price": 32.0,
+              "amount": 288.0
+            },
+            {
+              "description": "Office chair",
+              "quantity": 13,
+              "unit_price": 877.54,
+              "amount": 11408.02
+            },
+            {
+              "description": "Keyboard",
+              "quantity": 10,
+              "unit_price": 331.62,
+              "amount": 3316.2
+            }
+          ]
+        }
+      ]
+    },
+    "latin1_encoded.csv": {
+      "status": "completed",
+      "invoices": 1,
+      "note": "non-UTF-8 file, accented supplier name",
+      "truth": [
+        {
+          "invoice_number": "TD-2025-00028",
+          "invoice_date": "2025-12-22",
+          "supplier_name": "Müller & Søn GmbH",
+          "customer_name": "Garcia-Holmes",
+          "subtotal": 24856.47,
+          "tax": 1242.82,
+          "total": 26099.29,
+          "currency": "BDT",
+          "line_items": [
+            {
+              "description": "Laptop stand",
+              "quantity": 4,
+              "unit_price": 745.38,
+              "amount": 2981.52
+            },
+            {
+              "description": "Laptop stand",
+              "quantity": 13,
+              "unit_price": 602.57,
+              "amount": 7833.41
+            },
+            {
+              "description": "Laptop stand",
+              "quantity": 3,
+              "unit_price": 645.59,
+              "amount": 1936.77
+            },
+            {
+              "description": "Cloud hosting",
+              "quantity": 16,
+              "unit_price": 634.67,
+              "amount": 10154.72
+            },
+            {
+              "description": "Software licence",
+              "quantity": 8,
+              "unit_price": 158.41,
+              "amount": 1267.28
+            },
+            {
+              "description": "Laptop stand",
+              "quantity": 3,
+              "unit_price": 227.59,
+              "amount": 682.77
+            }
+          ]
+        }
+      ]
+    },
+    "alt_headers.xls": {
+      "status": "completed",
+      "invoices": 2,
+      "note": "legacy .xls, headers like 'Inv #', 'Vendor', 'Grand Total'",
+      "truth": [
+        {
+          "invoice_number": "TD-2025-00029",
+          "invoice_date": "2025-12-19",
+          "supplier_name": "Shea, Gibbs and Ingram",
+          "customer_name": "Rojas Ltd",
+          "subtotal": 12085.62,
+          "tax": 604.28,
+          "total": 12689.9,
+          "currency": "BDT",
+          "line_items": [
+            {
+              "description": "Keyboard",
+              "quantity": 17,
+              "unit_price": 287.93,
+              "amount": 4894.81
+            },
+            {
+              "description": "Printer toner",
+              "quantity": 3,
+              "unit_price": 255.22,
+              "amount": 765.66
+            },
+            {
+              "description": "USB-C cable",
+              "quantity": 17,
+              "unit_price": 377.95,
+              "amount": 6425.15
+            }
+          ]
+        },
+        {
+          "invoice_number": "TD-2025-00030",
+          "invoice_date": "2025-01-24",
+          "supplier_name": "Brown-Thompson",
+          "customer_name": "Stevens Ltd",
+          "subtotal": 15922.42,
+          "tax": 1592.24,
+          "total": 17514.66,
+          "currency": "GBP",
+          "line_items": [
+            {
+              "description": "USB-C cable",
+              "quantity": 9,
+              "unit_price": 572.64,
+              "amount": 5153.76
+            },
+            {
+              "description": "Keyboard",
+              "quantity": 2,
+              "unit_price": 327.05,
+              "amount": 654.1
+            },
+            {
+              "description": "Consulting hour",
+              "quantity": 12,
+              "unit_price": 842.88,
+              "amount": 10114.56
+            }
+          ]
+        }
+      ]
+    },
+    "single_invoice.xlsx": {
+      "status": "completed",
+      "invoices": 1,
+      "truth": [
+        {
+          "invoice_number": "TD-2025-00031",
+          "invoice_date": "2025-02-13",
+          "supplier_name": "Baldwin Inc",
+          "customer_name": "Hays Ltd",
+          "subtotal": 12524.56,
+          "tax": 626.23,
+          "total": 13150.79,
+          "currency": "USD",
+          "line_items": [
+            {
+              "description": "Printer toner",
+              "quantity": 8,
+              "unit_price": 665.64,
+              "amount": 5325.12
+            },
+            {
+              "description": "Monitor",
+              "quantity": 15,
+              "unit_price": 233.59,
+              "amount": 3503.85
+            },
+            {
+              "description": "Maintenance fee",
+              "quantity": 2,
+              "unit_price": 813.92,
+              "amount": 1627.84
+            },
+            {
+              "description": "Monitor",
+              "quantity": 3,
+              "unit_price": 689.25,
+              "amount": 2067.75
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

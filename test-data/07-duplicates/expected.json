@@ -1,0 +1,18 @@
+{
+  "about": "Upload a_original first, then the others.",
+  "files": {
+    "a_original.pdf": {
+      "status": "completed (upload first)"
+    },
+    "b_exact_copy.pdf": {
+      "status": "needs_review",
+      "expected_rule": "duplicate_file + duplicate_invoice",
+      "note": "same bytes (sha256)"
+    },
+    "c_same_invoice_other_layout.pdf": {
+      "status": "needs_review",
+      "expected_rule": "duplicate_invoice",
+      "note": "different file, same supplier + invoice number"
+    }
+  }
+}
