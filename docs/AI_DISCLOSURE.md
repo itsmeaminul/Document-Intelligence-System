@@ -11,7 +11,7 @@ What was verified by running it (not just written): unit and API integration tes
 a labelled dataset, the 1000-page run, and the embedding benchmark. What was **not** verified by a human or
 automated browser: the visual appearance of the web UI (checked at HTTP/type level only).
 
-Bugs the AI-assisted process found and fixed through measurement are listed in `PLAN.md` (progress log) and in
+Bugs the AI-assisted process found and fixed through measurement are listed in
 `docs/EVALUATION.md` §3 and §4 (e.g. lost leading characters from an OCR preprocessing step, line splitting in
 digital PDFs, a 45–65 s embedding slowdown after process forking, retired Gemini model, LLM outages causing silent
 errors, unbounded LLM calls on a 1000-page document).

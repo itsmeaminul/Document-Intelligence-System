@@ -390,5 +390,5 @@ Document-Intelligence-System/
 │                                    cross-verification), each with expected.json
 ├── docker-compose.yml               db · redis · api · worker · frontend
 ├── .env.example
-└── README.md · PLAN.md
+└── README.md
 ```

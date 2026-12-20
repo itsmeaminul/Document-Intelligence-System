@@ -7,3 +7,6 @@ node_modules/
 data/
 *.egg-info/
 .pytest_cache/
+
+# videos are too large for GitHub (100 MB limit); host them elsewhere and link from the README
+*.mp4
