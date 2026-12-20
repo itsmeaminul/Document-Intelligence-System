@@ -1,0 +1,13 @@
+{
+  "about": "Cross-verification demo. Upload all five files, open Cross-verify > Choose documents, click 'PDFs & images ⇄ Excel/CSV' (or put the four invoices on side A and supplier_register_march.csv on side B) and compare. 'Check everything' finds the two rows that share a number (006 agrees, 012 disagrees) without any picking.",
+  "side_a": ["inv_001_pdf_digital.pdf", "inv_003_png_medium.png", "inv_006_pdf_digital.pdf", "inv_012_pdf_scan_clean.pdf"],
+  "side_b": ["supplier_register_march.csv"],
+  "expected": {
+    "INV-2025-00006": {"status": "match", "why": "the register row equals the PDF"},
+    "INV-2025-00012": {"status": "mismatch", "why": "register total 26508.08 vs PDF 26503.08 (+5.00)"},
+    "INV-2025-00003": {"status": "possible_match", "why": "register says INV-2025-00008 (one character off, like an OCR slip) but supplier, date and total are the same"},
+    "INV-2025-00001": {"status": "only_a", "why": "the PDF has no row in the register"},
+    "INV-2025-00009": {"status": "only_b", "why": "the register lists an invoice that no uploaded document contains"}
+  },
+  "summary": {"match": 1, "mismatch": 1, "possible_match": 1, "only_a": 1, "only_b": 1}
+}

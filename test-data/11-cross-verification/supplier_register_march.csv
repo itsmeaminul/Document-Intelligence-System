@@ -1,0 +1,19 @@
+Invoice Number,Invoice Date,Supplier,Customer,Currency,Description,Qty,Unit Price,Amount,Subtotal,Tax,Total
+INV-2025-00008,2025-04-30,Allen-Mendez,Mitchell Inc,GBP,Maintenance fee,5,789.44,3947.2,19661.98,2949.3,22611.28
+INV-2025-00008,2025-04-30,Allen-Mendez,Mitchell Inc,GBP,Cloud hosting,10,27.14,271.4,19661.98,2949.3,22611.28
+INV-2025-00008,2025-04-30,Allen-Mendez,Mitchell Inc,GBP,USB-C cable,12,417.66,5011.92,19661.98,2949.3,22611.28
+INV-2025-00008,2025-04-30,Allen-Mendez,Mitchell Inc,GBP,Keyboard,13,802.42,10431.46,19661.98,2949.3,22611.28
+INV-2025-00006,2026-04-09,"Little, Sharp and Davis","Carter, Ellis and Walter",BDT,Monitor,17,691.2,11750.4,31023.53,3102.35,34125.88
+INV-2025-00006,2026-04-09,"Little, Sharp and Davis","Carter, Ellis and Walter",BDT,Laptop stand,14,504.27,7059.78,31023.53,3102.35,34125.88
+INV-2025-00006,2026-04-09,"Little, Sharp and Davis","Carter, Ellis and Walter",BDT,USB-C cable,10,288.41,2884.1,31023.53,3102.35,34125.88
+INV-2025-00006,2026-04-09,"Little, Sharp and Davis","Carter, Ellis and Walter",BDT,Keyboard,15,621.95,9329.25,31023.53,3102.35,34125.88
+INV-2025-00012,2025-01-21,Sims Group,"Harrison, Noble and Archer",BDT,Printer toner,11,415.64,4572.04,23046.16,3456.92,26508.08
+INV-2025-00012,2025-01-21,Sims Group,"Harrison, Noble and Archer",BDT,Laptop stand,3,494.88,1484.64,23046.16,3456.92,26508.08
+INV-2025-00012,2025-01-21,Sims Group,"Harrison, Noble and Archer",BDT,Consulting hour,7,584.27,4089.89,23046.16,3456.92,26508.08
+INV-2025-00012,2025-01-21,Sims Group,"Harrison, Noble and Archer",BDT,Laptop stand,2,585.17,1170.34,23046.16,3456.92,26508.08
+INV-2025-00012,2025-01-21,Sims Group,"Harrison, Noble and Archer",BDT,Printer toner,15,781.95,11729.25,23046.16,3456.92,26508.08
+INV-2025-00009,2025-03-28,Sanders-Warren,Elliott-Hendrix,USD,Cloud hosting,9,603.29,5429.61,23452.24,2345.22,25797.46
+INV-2025-00009,2025-03-28,Sanders-Warren,Elliott-Hendrix,USD,Maintenance fee,5,9.59,47.95,23452.24,2345.22,25797.46
+INV-2025-00009,2025-03-28,Sanders-Warren,Elliott-Hendrix,USD,Monitor,19,693.73,13180.87,23452.24,2345.22,25797.46
+INV-2025-00009,2025-03-28,Sanders-Warren,Elliott-Hendrix,USD,Monitor,5,493.49,2467.45,23452.24,2345.22,25797.46
+INV-2025-00009,2025-03-28,Sanders-Warren,Elliott-Hendrix,USD,Maintenance fee,19,122.44,2326.36,23452.24,2345.22,25797.46

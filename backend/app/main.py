@@ -26,7 +26,7 @@ from app.extraction.schema import CORE_FIELDS, Invoice, LineItem
 from app.pipelines import UnsupportedFileError, detect_kind
 from app.settings_api import router as settings_router
 from app.tasks import duplicate_lookup, save_extraction, _issue
-from app.validation import needs_review, validate
+from app.validation import auto_groups, compare_invoices, invoice_key, needs_review, summarize, validate
 from app.worker import process_document
 
 log = logging.getLogger(__name__)
@@ -606,3 +606,68 @@ def search(q: str = Query(..., min_length=1, max_length=300), mode: str = Query(
             o.pop("how", None)
             o.update({k: v for k, v in info.get(o["id"], {}).items() if k != "document_id"})
     return jsonable({"query": q, "mode": mode, "count": len(out), "results": out})
+
+
+# ------------------------------------------------------- cross-verification
+class VerifyRequest(BaseModel):
+    group_a: list[uuid.UUID] = Field(..., min_length=1, max_length=500)
+    group_b: list[uuid.UUID] = Field(..., min_length=1, max_length=500)
+
+
+_VERIFY_SQL = """SELECT e.id AS extraction_id, e.data, d.id AS document_id, d.filename, d.file_type, d.status, d.sha256
+                 FROM extractions e JOIN documents d ON d.id = e.document_id
+                 WHERE {where} ORDER BY d.uploaded_at, e.invoice_index"""
+
+
+def _verify_load(s, where: str, once_per_file: bool = False, **p):
+    found = rows(s, _VERIFY_SQL.format(where=where), **p)
+    if once_per_file:           # the same file uploaded twice is one source, not two (oldest upload is kept)
+        first = {}
+        for r in found:
+            first.setdefault(r["sha256"], r["document_id"])
+        found = [r for r in found if first[r["sha256"]] == r["document_id"]]
+    refs = [{"document_id": str(r["document_id"]), "extraction_id": r["extraction_id"], "filename": r["filename"],
+             "file_type": r["file_type"], "status": r["status"], "sha256": r["sha256"]} for r in found]
+    return [Invoice(**r["data"]) for r in found], refs
+
+
+def _verify_result(table, **compared):
+    for r in table:                                   # the hash is only needed for grouping, not in the answer
+        for side in ("a", "b"):
+            if r.get(side):
+                r[side] = {k: v for k, v in r[side].items() if k != "sha256"}
+    return jsonable({"compared": compared, "consistent": bool(table) and all(r["status"] in ("match", "number_reused") for r in table),
+                     "summary": summarize(table), "rows": table})
+
+
+@app.post("/verify")
+def verify(req: VerifyRequest):
+    """Cross-verify two chosen sets of documents (PDF vs PDF, or PDF vs Excel/CSV), matched by invoice number.
+
+    Uses the current extraction data, so reviewer corrections are included.
+    """
+    if set(req.group_a) & set(req.group_b):
+        raise HTTPException(422, "a document cannot be on both sides")
+    ids = [str(i) for i in req.group_a + req.group_b]
+    with session() as s:
+        known = {str(r["id"]) for r in rows(s, "SELECT id FROM documents WHERE id = ANY(CAST(:ids AS uuid[]))", ids=ids)}
+        missing = [i for i in ids if i not in known]
+        if missing:
+            raise HTTPException(404, f"documents not found: {missing[:5]}")
+        a, ra = _verify_load(s, "d.id = ANY(CAST(:ids AS uuid[]))", once_per_file=True,
+                              ids=[str(i) for i in req.group_a])
+        b, rb = _verify_load(s, "d.id = ANY(CAST(:ids AS uuid[]))", once_per_file=True,
+                              ids=[str(i) for i in req.group_b])
+    return _verify_result(compare_invoices(a, b, ra, rb), a=len(a), b=len(b))
+
+
+@app.get("/verify/auto")
+def verify_auto():
+    """Check everything: every invoice number found in more than one different file (e.g. a PDF and an Excel row)
+    is compared across those files. Re-uploads of the identical file are compared only once."""
+    with session() as s:
+        invs, refs = _verify_load(s, "d.status IN ('completed', 'needs_review')")
+    table = auto_groups(list(zip(invs, refs)))
+    return _verify_result(table, invoices=len(invs), documents=len({r["document_id"] for r in refs}),
+                          files=len({r["sha256"] for r in refs}),
+                          shared_numbers=len({invoice_key(r["invoice_number"]) for r in table}))

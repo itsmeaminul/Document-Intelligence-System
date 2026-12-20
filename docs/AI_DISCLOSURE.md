@@ -43,3 +43,5 @@ User turn: `Invoice text:\n\n<extracted text>`; temperature 0; JSON schema = `LL
 4. Choose and compare embedding models (MiniLM vs BGE-M3), use BGE-M3 through ONNX, keep it local.
 5. UI: nicer design, preview staged files before upload, short upload error messages.
 6. Evaluate with measured metrics only; report limitations honestly.
+7. Restore PDF-PDF / PDF-Excel cross-verification (from the assignment scenario) and make it smarter and easier to use;
+   test it live with planted differences.

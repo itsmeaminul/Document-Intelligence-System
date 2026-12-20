@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 
 // Server-side proxy: the browser never sees the API key; it is added here.
 const BACKEND = process.env.BACKEND_URL || "http://localhost:8000";
-const ALLOWED = ["documents", "search", "settings"];
+const ALLOWED = ["documents", "search", "settings", "verify"];
 
 async function handler(req: NextRequest, { params }: { params: { path: string[] } }) {
   const parts = params.path;

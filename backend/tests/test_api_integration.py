@@ -104,6 +104,41 @@ def test_llm_settings_override_never_exposes_key_and_resets(client):
     assert reset["override"] is None and reset["effective"]["uses_override"] is False
 
 
+def test_cross_verify_pdf_vs_csv(client, files, tmp_path):
+    import csv, json
+    truth = json.loads((files / "labels.json").read_text())["inv_001_pdf_digital.pdf"][0]
+    path = tmp_path / "same_invoice.csv"
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Inv #", "Invoice Date", "Vendor", "Customer", "Ccy", "Item", "Quantity", "Rate", "Line Total",
+                    "Net", "VAT", "Grand Total"])
+        for li in truth["line_items"]:
+            w.writerow([truth["invoice_number"], truth["invoice_date"], truth["supplier_name"], truth["customer_name"],
+                        truth["currency"], li["description"], li["quantity"], li["unit_price"], li["amount"],
+                        truth["subtotal"], truth["tax"], round(truth["total"] + 5, 2)])      # tampered total
+    pdf = upload(client, files / "inv_001_pdf_digital.pdf")
+    sheet = upload(client, path)
+    try:
+        assert wait(client, pdf["id"]) in ("completed", "needs_review")
+        assert wait(client, sheet["id"]) in ("completed", "needs_review")
+        r = client.post("/verify", json={"group_a": [pdf["id"]], "group_b": [sheet["id"]]}).json()
+        assert r["consistent"] is False and r["summary"]["mismatch"] == 1
+        row = next(x for x in r["rows"] if x["invoice_number"] == truth["invoice_number"])
+        assert row["status"] == "mismatch" and [d["field"] for d in row["diffs"]] == ["total"]
+        assert row["a"]["document_id"] == pdf["id"] and row["b"]["filename"] == "same_invoice.csv"
+        auto = client.get("/verify/auto").json()
+        # an identical PDF uploaded by an earlier test may stand in for this one: re-uploads are compared once
+        pair = next(x for x in auto["rows"] if x["b"]["document_id"] == sheet["id"])          # spreadsheet is side B
+        assert pair["status"] == "mismatch" and pair["a"]["filename"] == "inv_001_pdf_digital.pdf"
+        assert pair["values"]["total"]["a"] != pair["values"]["total"]["b"] and "sha256" not in pair["a"]
+        assert client.post("/verify", json={"group_a": [pdf["id"]], "group_b": [pdf["id"]]}).status_code == 422
+        assert client.post("/verify", json={"group_a": [pdf["id"]], "group_b": []}).status_code == 422
+        ghost = "00000000-0000-0000-0000-000000000000"
+        assert client.post("/verify", json={"group_a": [pdf["id"]], "group_b": [ghost]}).status_code == 404
+    finally:
+        client.post("/documents/delete-batch", json={"ids": [pdf["id"], sheet["id"]]})
+
+
 def test_spoofed_and_empty_files_rejected(client, tmp_path):
     bad = tmp_path / "evil.pdf"
     bad.write_bytes(b"MZ\x90\x00junk")

@@ -166,6 +166,27 @@ At 0.40 an unrelated word (`payment`, `landing`: 0.38) does not match; extra mat
 right supplier by similarity. Before the change, `startech`, `Zylkar` and `brak` found nothing in keyword mode; now they
 find Star Tech, Zylker PC Builds and the brake-cable invoices.
 
+## 4.3 Cross-verification (live system, `test-data/11-cross-verification/`)
+
+Four invoices (3 PDFs, 1 PNG) and a register CSV with five planted cases, run through the live API:
+
+| Planted case | Expected | Result |
+|---|---|---|
+| `INV-2025-00006` register row equals the PDF | agrees | agrees |
+| `INV-2025-00012` register total +5.00 | disagrees (total) | disagrees: total 26,503.08 vs 26,508.08 |
+| `INV-2025-00003` written as `...00008` in the register (one-character slip), rest equal | possible match | possible match |
+| `INV-2025-00001` has no register row | missing (only in A) | missing |
+| `INV-2025-00009` register row with no document | missing (only in B) | missing |
+
+*Check everything* (no picking) found the two shared numbers (006 agrees, 012 disagrees) and, in the developer's own
+real-world invoices, one real difference: `US-001` dated 2019-02-11 in the PNG and 2019-02-14 in a PDF copy.
+
+What the first run taught us: the first version paired *any* two numbers one character apart, so sequential numbers
+(`INV-2025-00001` / `INV-2025-00008`, nothing else equal) were reported as possible matches, and two unrelated invoices
+that share a number (other supplier and total) were reported as "disagrees". Now a one-character difference only
+pairs when the total also agrees, and the second case is labelled *number reused*. Both are covered by unit tests.
+Five planted cases show the rules work; they are not a detection rate.
+
 ## 5. Embedding model choice (`scripts/embedding_benchmark.py`, 300 synthetic invoices)
 
 | | MiniLM-L6 | BGE-M3 |
@@ -190,6 +211,8 @@ Live check through the API on 40 degraded documents: English P@10 0.83 / MRR 1.0
 * Gemini free-tier availability varies (`503`/`429`), which inflates tail latency; the system degrades to rules and
   flags affected invoices rather than inventing values.
 * Timing was measured on one CPU-only machine with other containers running.
+* Cross-verification matches by invoice number; an invoice whose number was not extracted can only be paired by
+  supplier + date + total. It was checked on five planted cases, not measured at scale.
 * The Bangla retrieval test uses 10 queries written by the developer.
 * Not covered: handwriting, non-English invoice text for extraction (only search is multilingual), rotated pages > 10°,
   multi-currency invoices, password-protected PDFs (rejected).
