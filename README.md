@@ -3,46 +3,79 @@
 # AI-Powered Document Intelligence System
 
 Upload invoices, receipts, scans and spreadsheets; the system extracts structured invoice data, validates it,
-flags what needs a human, and makes everything searchable
+flags what needs a human, cross-checks documents against each other (PDF vs PDF, PDF vs Excel/CSV), and makes everything searchable
 (keyword, semantic, and Bangla/English) through a REST API and a web UI.
 
 ## Architecture
 
+### 1. System overview
+
 ```mermaid
-flowchart LR
-  U[Browser<br/>Next.js UI] -->|/api/proxy, adds API key server-side| P[Next.js server]
-  P --> A[FastAPI]
-  A -->|store file, enqueue| R[(Redis)]
-  A <--> D[(PostgreSQL + pgvector)]
-  R --> W[Celery workers]
-  W --> T{File type<br/>magic bytes}
-  T -->|PDF| P1[Text layer, OCR fallback per page]
-  T -->|JPG PNG TIFF| P2[Preprocess + Tesseract]
-  T -->|XLSX XLS CSV| P3[pandas / openpyxl / xlrd]
-  P1 & P2 & P3 --> X[Rules extractor]
-  X -->|gaps only| L[LLM: Gemini / OpenAI-compatible / Claude / Ollama]
-  L -->|grounding check| X
-  X --> V[Validation]
-  V --> E[BGE-M3 ONNX embeddings]
-  E --> D
-  W --> D
+flowchart TB
+  user(["👤 User in the browser"]) --> UI
+  client(["🔌 Other programs · X-API-Key"]) --> API
+
+  subgraph FE["Frontend · Next.js · port 3000"]
+    UI["Web UI<br/>Documents · Review · Search<br/>Cross-verify · Settings"] --> PX["Server proxy<br/>adds the API key"]
+  end
+
+  subgraph BE["Backend · FastAPI · port 8000"]
+    API["REST API<br/>upload · status · results · review<br/>search · cross-verification · settings"]
+  end
+
+  subgraph BG["Background processing"]
+    R[("Redis<br/>job queue")] -->|"② take the job"| W["Celery worker<br/>text → fields → checks"]
+  end
+
+  subgraph ST["Storage"]
+    DB[("PostgreSQL 16 + pgvector<br/>results · page text · embeddings · audit<br/>+ uploads volume for the original files")]
+  end
+
+  PX --> API
+  API -->|"① save the file, queue a job"| R
+  W -->|"③ save results and vectors"| DB
+  W -.->|"only fields the rules missed"| LLM["LLM, optional<br/>Gemini · OpenAI-compatible<br/>Claude · Ollama"]
+  API <-->|"read · search · correct"| DB
+
+  style FE fill:#eef2ff,stroke:#4f46e5,stroke-width:2px,color:#3730a3
+  style BE fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#065f46
+  style BG fill:#fff7ed,stroke:#ea580c,stroke-width:2px,color:#9a3412
+  style ST fill:#f0f9ff,stroke:#0284c7,stroke-width:2px,color:#075985
 ```
 
-**Pipeline stages** (each recorded in `processing_events` with duration and outcome):
-`extract_text` → `index_text` (embeddings) → `extract_fields` → `validate`.
+### 2. Processing one document (inside the worker)
+
+```mermaid
+flowchart TB
+  IN(["Uploaded file"]) --> T{"File type<br/>by magic bytes"}
+  T -->|"PDF"| P1["Text layer<br/>OCR fallback per page"]
+  T -->|"JPG · PNG · TIFF"| P2["Clean up the image<br/>then Tesseract OCR"]
+  T -->|"XLSX · XLS · CSV"| P3["Read the rows<br/>pandas · openpyxl · xlrd"]
+  P1 & P2 & P3 --> S1["① extract_text<br/>text of every page"]
+  S1 --> S2["② index_text<br/>BGE-M3 embeddings, ONNX int8, local"]
+  S2 --> S3["③ extract_fields<br/>rules first"]
+  S3 -->|"only the gaps"| L["LLM"]
+  L -->|"grounding check:<br/>the value must be in the text"| S3
+  S3 --> S4["④ validate<br/>arithmetic · required fields · dates<br/>currency · duplicates · confidence"]
+  S4 -->|"all checks pass"| OK(["completed"])
+  S4 -->|"error or doubt"| RV(["needs_review<br/>a person checks it on the Review page"])
+```
+
+Each stage is recorded in `processing_events` with its duration and outcome. Search and cross-verification
+are not part of this pipeline: they run on demand over the stored results.
 
 ### Design decisions
 
-| Decision                                                                       | Why                                                                                                                                                                                                     |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Python / FastAPI** instead of NestJS                                   | OCR, pandas and the LLM client are Python; one language, no bridge.                                                                                                                                     |
-| **Hybrid extraction**: rules first, LLM only for missing/doubtful fields | Fast and free for the bulk; LLM cost and rate limits stay small. Measured: rules-only 91.5 % → hybrid 99.2 % on text documents.                                                                        |
-| **Grounding check** on every LLM value                                   | A value must literally occur in the source text, otherwise it is discarded: "do not invent values".                                                                                                     |
-| **Everything optional / `null`**                                       | Missing or uncertain data stays `null` and goes to review.                                                                                                                                            |
-| **Validation decides review**, not model confidence alone                | Arithmetic (line × qty, Σ lines = subtotal, subtotal + tax = total), required fields, dates, currency, duplicates, low confidence, LLM outage.                                                        |
-| **Celery + Redis**                                                       | OCR and LLM calls are slow; `acks_late`, retries, hard time limit. LLM outages are retried later, then flagged.                                                                                       |
-| **PostgreSQL + pgvector**                                                | One store for metadata, JSONB results, full-text (`tsvector`) and vectors (HNSW).                                                                                                                     |
-| **BGE-M3 via ONNX Runtime**                                              | Multilingual (Bangla works: P@10 0.94 vs 0.32 for MiniLM); no PyTorch at runtime; 1.7× faster than PyTorch with identical vectors. Runs locally, so document text never leaves the machine for search. |
+| Decision                                                                       | Why                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Python / FastAPI** instead of NestJS                                   | OCR, pandas and the LLM client are Python; one language, no bridge.                                                                                                                                                                                                                                                                               |
+| **Hybrid extraction**: rules first, LLM only for missing/doubtful fields | Fast and free for the bulk; LLM cost and rate limits stay small. Measured: rules-only 91.5 % → hybrid 99.2 % on text documents.                                                                                                                                                                                                                  |
+| **Grounding check** on every LLM value                                   | A value must literally occur in the source text, otherwise it is discarded: "do not invent values".                                                                                                                                                                                                                                               |
+| **Everything optional / `null`**                                       | Missing or uncertain data stays `null` and goes to review.                                                                                                                                                                                                                                                                                      |
+| **Validation decides review**, not model confidence alone                | Arithmetic (line × qty, Σ lines = subtotal, subtotal + tax = total), required fields, dates, currency, duplicates, low confidence, LLM outage.                                                                                                                                                                                                  |
+| **Celery + Redis**                                                       | OCR and LLM calls are slow; `acks_late`, retries, hard time limit. LLM outages are retried later, then flagged.                                                                                                                                                                                                                                 |
+| **PostgreSQL + pgvector**                                                | One store for metadata, JSONB results, full-text (`tsvector`) and vectors (HNSW).                                                                                                                                                                                                                                                               |
+| **BGE-M3 via ONNX Runtime**                                              | Multilingual (Bangla works: P@10 0.94 vs 0.32 for MiniLM); no PyTorch at runtime; 1.7× faster than PyTorch with identical vectors. Runs locally, so document text never leaves the machine for search.                                                                                                                                           |
 | **LLM is the only external call, and it is pluggable**                   | Used only for fields the rules missed. Providers: Gemini (default, free tier), any OpenAI-compatible endpoint (OpenAI, Groq, OpenRouter, LM Studio, vLLM), Anthropic Claude, Ollama (local), or rules-only. Rate limits are handled (retry, per-document budget, flag for review). Defaults come from `.env`; the Settings page overrides them. |
 
 ## Quick start
@@ -74,29 +107,31 @@ python scripts/generate_dataset.py --out data/sample --count 20 --seed 1
 
 All routes need `X-API-Key` except `GET /health`.
 
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/documents` | Upload one or many files (multipart `files`). Per-file result; content-type validated by magic bytes. |
-| GET | `/documents` | List documents. Query: `status`, `q` (file / supplier / invoice no.), `sort` (uploaded, name, pages, total), `order`, `limit`, `offset`. Each row has supplier, invoice no., total, invoice count and open issues. |
-| GET | `/documents/stats` | Counts per status, invoices extracted and open errors in one query. |
-| GET | `/documents/{id}/status` | Status + stage events (progress, durations, errors). |
-| GET | `/documents/{id}/result` | Extracted invoices, confidences/sources, validation issues. |
-| GET | `/documents/{id}/pages` | Per-page metadata (method, OCR confidence, chars). `?q=` adds in-document match counts. |
-| GET | `/documents/{id}/pages/{n}` | Text of one page. |
-| GET | `/documents/{id}/pages/{n}/image` | Original page rendered as PNG (PDF/image only). |
-| GET | `/documents/{id}/text` | All extracted text as a plain-text download. |
-| PATCH | `/documents/{id}/extractions/{eid}` | Manual correction (audited in `corrections`), re-validates. |
-| POST | `/documents/{id}/extractions/{eid}/approve` | Reviewer confirms one flagged invoice as it is: its open issues are kept but marked resolved (who/when recorded). |
-| POST | `/documents/{id}/approve` | Approve every flagged invoice in the document and settle its document-level notes; the document becomes `completed`. |
-| POST | `/documents/{id}/reprocess` | Re-run a document. |
-| POST | `/documents/reprocess-failed` | Re-queue all failed documents. |
-| POST | `/documents/reprocess-batch` | Re-queue selected documents (`{"ids": [...]}`, max 200); running ones are skipped. |
-| DELETE | `/documents/{id}` | Delete a document, its data and stored file (409 while it is being processed). |
-| POST | `/documents/delete-batch` | Delete selected documents (`{"ids": [...]}`, max 200); running ones are skipped. |
-| GET / PUT / DELETE | `/settings/llm` | Read, override or reset the LLM provider / model / base URL / API key (key is write-only). |
-| POST | `/settings/llm/test` | One tiny extraction with the active LLM settings; reports ok/latency/error. |
-| GET | `/search` | Search. Query: `q`, `mode` (`keyword`, `semantic`, `hybrid`), `supplier`, `currency`, `min_total`, `max_total`, `status`, `limit`. Keyword = whole words, then names, word starts and typo-tolerant names (trigram); semantic has a relevance floor; hybrid fuses both (RRF). Each result says how it matched and carries supplier, invoice no. and total. |
-| GET | `/health` | Liveness. |
+| Method             | Path                                          | Purpose                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------ | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST               | `/documents`                                | Upload one or many files (multipart `files`). Per-file result; content-type validated by magic bytes.                                                                                                                                                                                                                                                                          |
+| GET                | `/documents`                                | List documents. Query: `status`, `q` (file / supplier / invoice no.), `sort` (uploaded, name, pages, total), `order`, `limit`, `offset`. Each row has supplier, invoice no., total, invoice count and open issues.                                                                                                                                                   |
+| GET                | `/documents/stats`                          | Counts per status, invoices extracted and open errors in one query.                                                                                                                                                                                                                                                                                                              |
+| GET                | `/documents/{id}/status`                    | Status + stage events (progress, durations, errors).                                                                                                                                                                                                                                                                                                                             |
+| GET                | `/documents/{id}/result`                    | Extracted invoices, confidences/sources, validation issues.                                                                                                                                                                                                                                                                                                                      |
+| GET                | `/documents/{id}/pages`                     | Per-page metadata (method, OCR confidence, chars). `?q=` adds in-document match counts.                                                                                                                                                                                                                                                                                        |
+| GET                | `/documents/{id}/pages/{n}`                 | Text of one page.                                                                                                                                                                                                                                                                                                                                                                |
+| GET                | `/documents/{id}/pages/{n}/image`           | Original page rendered as PNG (PDF/image only).                                                                                                                                                                                                                                                                                                                                  |
+| GET                | `/documents/{id}/text`                      | All extracted text as a plain-text download.                                                                                                                                                                                                                                                                                                                                     |
+| PATCH              | `/documents/{id}/extractions/{eid}`         | Manual correction (audited in `corrections`), re-validates.                                                                                                                                                                                                                                                                                                                    |
+| POST               | `/documents/{id}/extractions/{eid}/approve` | Reviewer confirms one flagged invoice as it is: its open issues are kept but marked resolved (who/when recorded).                                                                                                                                                                                                                                                                |
+| POST               | `/documents/{id}/approve`                   | Approve every flagged invoice in the document and settle its document-level notes; the document becomes `completed`.                                                                                                                                                                                                                                                           |
+| POST               | `/documents/{id}/reprocess`                 | Re-run a document.                                                                                                                                                                                                                                                                                                                                                               |
+| POST               | `/documents/reprocess-failed`               | Re-queue all failed documents.                                                                                                                                                                                                                                                                                                                                                   |
+| POST               | `/documents/reprocess-batch`                | Re-queue selected documents (`{"ids": [...]}`, max 200); running ones are skipped.                                                                                                                                                                                                                                                                                             |
+| DELETE             | `/documents/{id}`                           | Delete a document, its data and stored file (409 while it is being processed).                                                                                                                                                                                                                                                                                                   |
+| POST               | `/documents/delete-batch`                   | Delete selected documents (`{"ids": [...]}`, max 200); running ones are skipped.                                                                                                                                                                                                                                                                                               |
+| GET / PUT / DELETE | `/settings/llm`                             | Read, override or reset the LLM provider / model / base URL / API key (key is write-only).                                                                                                                                                                                                                                                                                       |
+| POST               | `/settings/llm/test`                        | One tiny extraction with the active LLM settings; reports ok/latency/error.                                                                                                                                                                                                                                                                                                      |
+| GET                | `/search`                                   | Search. Query: `q`, `mode` (`keyword`, `semantic`, `hybrid`), `supplier`, `currency`, `min_total`, `max_total`, `status`, `limit`. Keyword = whole words, then names, word starts and typo-tolerant names (trigram); semantic has a relevance floor; hybrid fuses both (RRF). Each result says how it matched and carries supplier, invoice no. and total. |
+| POST               | `/verify`                                   | Cross-verify two document sets (PDF vs PDF, PDF vs Excel/CSV): `{"group_a": [ids], "group_b": [ids]}`, max 500 each. Matched by invoice number; reports match / mismatch / missing per invoice.                                                                                                                                                                                |
+| GET                | `/verify/auto`                              | Check everything: every invoice number found in more than one different file is compared across those files (re-uploads of the identical file count once).                                                                                                                                                                                                                       |
+| GET                | `/health`                                   | Liveness.                                                                                                                                                                                                                                                                                                                                                                        |
 
 Extraction result shape (every field may be `null`):
 
@@ -184,6 +219,21 @@ Missing required fields · unparsable/future/implausible dates · unknown ISO cu
 implausible tax rate · duplicate invoice (same supplier + number) and duplicate file (sha256) · low confidence ·
 missing line items · LLM unavailable. Errors and the review-trigger warnings set `needs_review`.
 
+**Cross-verification** (page *Cross-verify*) checks that documents describing the same invoice agree: an invoice
+PDF against another PDF, or against an Excel/CSV register.
+
+- *Check everything* (`GET /verify/auto`, the default): no picking; every invoice number that appears in more than one
+  different file is compared. Re-uploads of the identical file (same SHA-256) count once.
+- *Choose documents* (`POST /verify`): side A against side B, e.g. all PDFs against the register (one-click preset).
+  Also reports invoices that are only on one side.
+
+Matching uses the invoice number with spaces, dashes and case ignored (`INV-001` = `inv 001`). Result per invoice:
+**agrees**; **disagrees** (date, currency, subtotal, tax or total differ by more than 0.02); **possible match** (numbers
+one character apart, as with an OCR slip, *and* the total agrees, or the same supplier + date + total under another
+number: sequential numbers alone never pair); **number reused** (same number but another supplier and total: two
+invoices, not a contradiction); **missing** on one side. Supplier spelling and line-item count are only noted.
+Reviewer corrections are used. Demo set: `test-data/11-cross-verification/`.
+
 ## Tests
 
 ```bash
@@ -193,11 +243,12 @@ python -m pytest tests -q                                   # unit tests (OCR te
 API_URL=http://localhost:8000 API_KEY=... python -m pytest tests -q   # + API integration tests
 ```
 
-52 unit tests pass locally; OCR tests (4) additionally need Tesseract (they pass inside the Docker image), and
-7 integration tests need a running stack. The suite covers: PDF text layer, OCR fallback, image OCR (PNG/JPG/TIFF),
+138 tests: 124 unit tests (120 pass locally; the 4 OCR tests additionally need Tesseract and pass inside the Docker
+image) and 14 integration tests that need a running stack. The suite covers: PDF text layer, OCR fallback, image OCR (PNG/JPG/TIFF),
 XLSX/XLS/CSV incl. multi-sheet, corrupt/empty/spoofed files, number/date normalisation, rules extraction,
-every validation rule, LLM hallucination discard, LLM failure degradation, per-document LLM
-budget, and the API (auth, upload, processing, rejection, corrections, reprocess, search modes).
+every validation rule, cross-verification, LLM hallucination discard, LLM failure degradation, per-document LLM
+budget, and the API (auth, upload, processing, rejection, corrections, approval, reprocess, delete, search modes,
+LLM settings, cross-verification).
 
 ## Evaluation
 
@@ -228,6 +279,12 @@ python scripts/make_large_pdf.py --out data/large --pages 1000 && python scripts
 
 ## UI notes
 
+**Cross-verify page.** Opens with *Check everything* already run: a one-line verdict in words ("7 of 9 agree ·
+2 disagree"), a proportion bar, filters (Needs attention, Disagree, Possible match, Missing, Agree), and one card per
+invoice with the reason in words ("Total 26,503.08 vs 26,508.08 (+5.00)") and links to both files; a card expands to a
+side-by-side table of every field with ✓ / ✗. *Choose documents* adds two pickers (search by file, supplier or invoice
+no.; PDF / Excel filter; *PDFs & images ⇄ Excel/CSV* preset; swap). Results download as CSV.
+
 **Documents page.** A "needs your review" banner with *Review now* (opens the oldest flagged document), a status donut
 plus clickable tiles, search (file / supplier / invoice no.), sortable columns, 25-per-page paging, per-row supplier and
 invoice number, issue chips with the reason (hover for detail), a four-step progress indicator while a
@@ -244,7 +301,6 @@ scrolling. Each check message appears under the field or line item it is about, 
 *Approve invoice* / *Approve all* let a reviewer accept a flagged invoice as it is (for example a genuine duplicate);
 editing a value withdraws the approval and re-validates. *Next to review →* jumps to the oldest flagged document.
 The processing timeline is folded away at the bottom.
-
 
 Settings page (`/settings`): pick the LLM provider (Gemini, OpenAI-compatible, Claude, Ollama, rules-only), model, base URL
 and API key. A saved override wins over `.env`; "Reset to default" returns to `.env`. It applies to the next document
@@ -268,10 +324,10 @@ with automated browser tests.
 Document-Intelligence-System/
 ├── backend/                         Python · FastAPI + Celery
 │   ├── app/
-│   │   ├── main.py                  REST API (upload, status, results, search, corrections, reprocess, pages)
+│   │   ├── main.py                  REST API (upload, status, results, search, corrections, reprocess, pages, verify)
 │   │   ├── tasks.py                 background job (Celery)
 │   │   ├── worker.py                worker entrypoint
-│   │   ├── validation.py            validation rules
+│   │   ├── validation.py            validation rules + cross-verification
 │   │   ├── embeddings.py            BGE-M3 (ONNX int8)
 │   │   ├── config.py                .env settings
 │   │   ├── db.py                    database connection
@@ -302,10 +358,12 @@ Document-Intelligence-System/
 │   │   ├── page.tsx                 home / upload / list
 │   │   ├── documents/[id]/page.tsx  document detail
 │   │   ├── search/page.tsx          search as you type: exact, typo-tolerant and by meaning
+│   │   ├── compare/page.tsx         cross-verification: check everything, or side A vs side B
 │   │   ├── settings/page.tsx        LLM provider settings
 │   │   ├── api/proxy/[...path]/     server-side proxy (adds API key)
 │   │   └── layout.tsx · globals.css · icon.svg
-│   ├── components/                  Nav, Logo, Uploader, PageViewer, PreviewModal, FileIcon
+│   ├── components/                  Nav, Footer, Logo, Uploader, PageViewer, OriginalPane, PreviewModal,
+│   │                                FileIcon, Donut
 │   ├── lib/                         api.ts, format.ts
 │   └── Dockerfile
 │
@@ -313,8 +371,11 @@ Document-Intelligence-System/
 │   ├── generate_dataset.py  evaluate.py  large_run.py  make_large_pdf.py
 │   └── embedding_benchmark.py  embedding_parity.py  quantize_bge.py
 │
-├── docs/                            EVALUATION.md, AI_DISCLOSURE.md, WALKTHROUGH.md,
+├── docs/                            EVALUATION.md, AI_DISCLOSURE.md, assignment PDF,
 │                                    logo.svg, raw result JSON
+├── test-data/                       manual test sets 01-11 (formats, layouts, multi-page, image quality,
+│                                    spreadsheets, validation, duplicates, should-fail, search, large files,
+│                                    cross-verification), each with expected.json
 ├── docker-compose.yml               db · redis · api · worker · frontend
 ├── .env.example
 └── README.md · PLAN.md
