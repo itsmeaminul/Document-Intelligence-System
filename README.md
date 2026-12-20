@@ -8,7 +8,7 @@ flags what needs a human, cross-checks documents against each other (PDF vs PDF,
 
 ## Walkthrough
 
-▶ **[Watch the recorded walkthrough of the working application](docs/application-walkthrough-1.mp4)** (MP4)
+▶ **[Watch the recorded walkthrough of the working application](docs/application-walkthrough.mp4)** (30 min, MP4, 42 MB)
 
 It covers uploading a mixed batch, processing progress, extracted data and validation, manual review and
 corrections, search, cross-verification, the API, tests and evaluation.
@@ -384,7 +384,7 @@ Document-Intelligence-System/
 │   └── embedding_benchmark.py  embedding_parity.py  quantize_bge.py
 │
 ├── docs/                            EVALUATION.md, TEST_RESULTS.md, AI_DISCLOSURE.md, assignment PDF,
-│                                    logo.svg, raw result JSON, application-walkthrough-1.mp4
+│                                    logo.svg, raw result JSON, application-walkthrough.mp4
 ├── test-data/                       manual test sets 01-11 (formats, layouts, multi-page, image quality,
 │                                    spreadsheets, validation, duplicates, should-fail, search, large files,
 │                                    cross-verification), each with expected.json

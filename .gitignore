@@ -8,5 +8,6 @@ data/
 *.egg-info/
 .pytest_cache/
 
-# videos are too large for GitHub (100 MB limit); host them elsewhere and link from the README
+# keep raw screen recordings out of git (GitHub limit: 100 MB per file); only the compressed walkthrough is committed
 *.mp4
+!docs/application-walkthrough.mp4
