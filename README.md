@@ -6,6 +6,13 @@ Upload invoices, receipts, scans and spreadsheets; the system extracts structure
 flags what needs a human, cross-checks documents against each other (PDF vs PDF, PDF vs Excel/CSV), and makes everything searchable
 (keyword, semantic, and Bangla/English) through a REST API and a web UI.
 
+## Walkthrough
+
+▶ **[Watch the recorded walkthrough of the working application](docs/application-walkthrough-1.mp4)** (MP4)
+
+It covers uploading a mixed batch, processing progress, extracted data and validation, manual review and
+corrections, search, cross-verification, the API, tests and evaluation.
+
 ## Architecture
 
 ### 1. System overview
@@ -238,13 +245,18 @@ Reviewer corrections are used. Demo set: `test-data/11-cross-verification/`.
 
 ```bash
 cd backend
-pip install -r requirements.txt pytest
+pip install -r requirements-dev.txt                         # app deps + pytest, reportlab, faker, xlwt
 python -m pytest tests -q                                   # unit tests (OCR tests need Tesseract)
 API_URL=http://localhost:8000 API_KEY=... python -m pytest tests -q   # + API integration tests
 ```
 
-138 tests: 124 unit tests (120 pass locally; the 4 OCR tests additionally need Tesseract and pass inside the Docker
-image) and 14 integration tests that need a running stack. The suite covers: PDF text layer, OCR fallback, image OCR (PNG/JPG/TIFF),
+138 tests: 124 unit tests and 14 integration tests that need a running stack.
+
+**Latest run (20 Dec 2026): 133 passed, 5 skipped, 0 failed** on the host. The 4 OCR tests skip there because the host has
+no Tesseract; they pass inside the worker image (14/14 pipeline tests). The fifth skip is a Settings test that skips itself
+rather than overwrite a saved LLM setting. Full output, commands and coverage: [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md).
+
+The suite covers: PDF text layer, OCR fallback, image OCR (PNG/JPG/TIFF),
 XLSX/XLS/CSV incl. multi-sheet, corrupt/empty/spoofed files, number/date normalisation, rules extraction,
 every validation rule, cross-verification, LLM hallucination discard, LLM failure degradation, per-document LLM
 budget, and the API (auth, upload, processing, rejection, corrections, approval, reprocess, delete, search modes,
@@ -371,8 +383,8 @@ Document-Intelligence-System/
 │   ├── generate_dataset.py  evaluate.py  large_run.py  make_large_pdf.py
 │   └── embedding_benchmark.py  embedding_parity.py  quantize_bge.py
 │
-├── docs/                            EVALUATION.md, AI_DISCLOSURE.md, assignment PDF,
-│                                    logo.svg, raw result JSON
+├── docs/                            EVALUATION.md, TEST_RESULTS.md, AI_DISCLOSURE.md, assignment PDF,
+│                                    logo.svg, raw result JSON, application-walkthrough-1.mp4
 ├── test-data/                       manual test sets 01-11 (formats, layouts, multi-page, image quality,
 │                                    spreadsheets, validation, duplicates, should-fail, search, large files,
 │                                    cross-verification), each with expected.json
